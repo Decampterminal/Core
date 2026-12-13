@@ -69,7 +69,6 @@ npm run check:protocol
 npm run check:solana
 npm run check:desktop
 npm run check:packages
-npm run check:staging
 ```
 
 이번 실행에서는 `npm run check:ui`에 `--fully-parallel --shard=N/8`을 지정했습니다. N을 1부터 8까지 바꾸어 실행한 뒤 `playwright merge-reports`로 통합했습니다.

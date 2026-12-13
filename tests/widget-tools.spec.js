@@ -1,6 +1,7 @@
 import {test,expect} from "@playwright/test";
 import {readFile,mkdtemp,writeFile,rm} from "node:fs/promises";
-import {execFileSync,spawnSync} from "node:child_process";
+import {spawnSync} from "node:child_process";
+import {build} from "esbuild";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -319,11 +320,13 @@ test("cancelled checks, source substitutions and invalid undo records cannot dis
   expect(await library(page)).toEqual(persisted);
 });
 
-test("the standalone starter kit checks versions and rejects malformed or oversized releases",async()=>{
+test("the standalone widget validator checks versions and rejects malformed or oversized releases",async()=>{
   const dir=await mkdtemp(join(tmpdir(),"afterbell-kit-"));
   try {
-    const archive=fileURLToPath(new URL("../landing/dist/templates/decapm-widget-kit.zip",import.meta.url));
-    execFileSync("python3",["-m","zipfile","-e",archive,dir]);
+    const entry=fileURLToPath(new URL("../widget-starter/check-widget.mjs",import.meta.url));
+    await build({entryPoints:[entry],platform:"node",target:"node22",bundle:true,
+      format:"esm",outfile:join(dir,"check-widget.mjs")});
+    await writeFile(join(dir,"widget.json"),JSON.stringify(pulse));
     const check=(...files)=>spawnSync(process.execPath,["check-widget.mjs",...files],{cwd:dir,encoding:"utf8"});
     expect(check().stdout).toContain(pulse.id);
     const next=async data=>{

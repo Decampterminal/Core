@@ -55,7 +55,7 @@ Solana 메인넷 JUP/USDC 풀 `4Ui9QdDNuUaAGqCPcDSp191QrixLzQiLxJ1Gnqvz3szP`의 
 | Afterbell-0.6.4-macOS-x64.zip | 127,164,740 | `ff6f265e4837c6652f77e9e27bd5e0bec2649c42ae223cd4d3bf6a3cfaf6d3dc` |
 | Afterbell-0.6.4-Windows-x64-Setup.exe | 146,750,384 | `d656d62444f4a53568b4904421aec0e562e1973644acc0d65714eea8f3ffa1ec` |
 
-macOS는 `shasum -a 256 <경로>`, Windows는 PowerShell의 `Get-FileHash -Algorithm SHA256 <경로>`로 확인합니다. `npm run check:packages`는 [버전 목록](../landing/releases.json)과 내부 실행 파일의 아키텍처, 앱 코드를 검사합니다. 세 설치 파일에서 추출한 `app.asar`의 SHA-256은 모두 Linux에서 실제 실행한 `a9ed3e778cd8f23d66fca7feef909393a2fa96412035a28337c6d4568d1d4f93`과 같습니다.
+macOS는 `shasum -a 256 <경로>`, Windows는 PowerShell의 `Get-FileHash -Algorithm SHA256 <경로>`로 확인합니다. `npm run check:packages`는 [버전 목록](../desktop/releases.json)과 내부 실행 파일의 아키텍처, 앱 코드를 검사합니다. 세 설치 파일에서 추출한 `app.asar`의 SHA-256은 모두 Linux에서 실제 실행한 `a9ed3e778cd8f23d66fca7feef909393a2fa96412035a28337c6d4568d1d4f93`과 같습니다.
 
 `Afterbell-0.6.4-from-0.6.3.zip`을 풀면 동일한 후보 파일을 복원할 수 있습니다. `python3 restore.py <0.6.3-원본-폴더> <새-폴더>`로 원본을 보관한 기종만 복원합니다. 세 기종을 각각 복원해 파일과 해시 확인용 파일이 모두 처음 만든 것과 바이트 단위로 일치하는지 비교했습니다. 복원한 파일을 소스와 함께 검사하려면 `desktop/dist`에 두거나 `AFTERBELL_RELEASE_DIR`을 해당 폴더로 지정합니다.
 

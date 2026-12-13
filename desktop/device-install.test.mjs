@@ -8,7 +8,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {checkedPackage,deviceTarget,macInstaller,prepareDevice} from "./device-install.mjs";
 import baseline from "./upgrade-from.json" with {type:"json"};
-import candidate from "../landing/releases.json" with {type:"json"};
+import candidate from "./releases.json" with {type:"json"};
 
 const target="Windows-x64-Setup.exe";
 const powershell=process.platform==="win32"?"powershell.exe":"pwsh";

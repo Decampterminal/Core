@@ -5,7 +5,7 @@ import {release,machine} from "node:os";
 import {deviceTarget,macInstaller,windowsInstaller,prepareDevice} from "./device-install.mjs";
 import {exerciseUpgrade} from "./upgrade-smoke.mjs";
 import baseline from "./upgrade-from.json" with {type:"json"};
-import candidate from "../landing/releases.json" with {type:"json"};
+import candidate from "./releases.json" with {type:"json"};
 
 const {platform,arch}=process;
 const folder=resolve(process.argv[2]||process.env.AFTERBELL_RELEASE_DIR||"desktop/dist");

@@ -43,7 +43,7 @@ npm run check:ui -- --workers=1 --timeout=90000 --forbid-only --fail-on-flaky-te
 npm run check:solana
 ```
 
-이번 Playwright 실행에서는 위의 전체 검사에 `--fully-parallel --shard=N/5`를 적용하고 `N`을 1부터 5까지 바꿨습니다. 각 묶음에 별도의 blob 보고서를 저장한 뒤 `playwright merge-reports`에서 프로젝트의 필수 시나리오 검사기를 실행했습니다. 실제 시세 검사는 네트워크 접근이 필요합니다. 설치 파일 3개와 7-Zip이 있으면 `npm run check:packages`, `npm run release:landing`, `npm run check:staging`으로 배포 파일을 검사합니다.
+이번 Playwright 실행에서는 위의 전체 검사에 `--fully-parallel --shard=N/5`를 적용하고 `N`을 1부터 5까지 바꿨습니다. 각 묶음에 별도의 blob 보고서를 저장한 뒤 `playwright merge-reports`에서 프로젝트의 필수 시나리오 검사기를 실행했습니다. 실제 시세 검사는 네트워크 접근이 필요합니다. 설치 파일 3개와 7-Zip이 있으면 `npm run check:packages`로 배포 파일을 검사합니다.
 
 ## 패키지와 적용 범위
 

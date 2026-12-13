@@ -1,9 +1,7 @@
-import {lookup} from "node:dns/promises";
 import {createReader,providers} from "../desktop/rpc.cjs";
 import {socketEndpoints,checkSocket} from "../desktop/market.cjs";
 import network from "../desktop/network.json" with {type:"json"};
 import pools from "../desktop/pools.json" with {type:"json"};
-import release from "../landing/releases.json" with {type:"json"};
 
 export function selectProvider(publicOnly,key) {
   if(publicOnly) return providers()[0];
@@ -43,29 +41,4 @@ export async function checkRpc(provider,{request=fetch,open}={}) {
     } catch {unavailable.push(socketHost);}
   }
   throw Error("Pool subscriptions failed");
-}
-
-export async function checkDomain({resolve=lookup,request=fetch}={}) {
-  const site=new URL(network.origin);
-  if(site.protocol!=="https:"||site.origin!==network.origin) throw Error("Invalid canonical origin");
-  try {await resolve(site.hostname);}
-  catch {throw Error("Domain does not resolve");}
-  const get=async path=>{
-    const response=await request(new URL(path,site),{redirect:"error",credentials:"omit",signal:AbortSignal.timeout(10000)});
-    if(!response.ok) throw Error("Site returned HTTP "+response.status);
-    return response;
-  };
-  for(const path of ["/","/docs.html","/download.html","/widgets.html","/widget-guide.html"]) {
-    const html=await (await get(path)).text();
-    const href=new URL(path,site).href;
-    if(!html.includes('<link rel="canonical" href="'+href+'">') ||
-       !html.includes('<meta property="og:url" content="'+href+'">'))
-      throw Error("Unexpected canonical site at "+path);
-  }
-  const live=await (await get("/releases.json")).json();
-  if(live.version!==release.version || !Array.isArray(live.files) || live.files.length!==release.files.length ||
-     !release.files.every(({target,size,sha256})=>live.files.some(file=>file.target===target &&
-       file.file==="decapm-"+release.version+"-"+target && file.size===size && file.sha256===sha256)))
-    throw Error("Deployment manifest mismatch");
-  return {origin:site.origin,version:live.version,downloads:live.files.length};
 }

@@ -67,7 +67,7 @@ npm run check:ui -- --workers=1 --timeout=90000 --forbid-only --fail-on-flaky-te
 npm run check:solana
 ```
 
-이번 실행에서는 `--fully-parallel --shard=N/5`로 나누고 `N`을 1부터 5까지 바꿨습니다. 개별 blob 보고서를 `playwright merge-reports`로 합치고 핵심 검사 보고 도구를 실행했습니다. 패키지 대조는 7-Zip과 설치 파일 3개를 준비하고 `npm run check:packages -- /path/to/tested.asar`로 실행합니다. 정적 파일 검사는 `npm run release:landing`과 `npm run check:staging`을 사용합니다.
+이번 실행에서는 `--fully-parallel --shard=N/5`로 나누고 `N`을 1부터 5까지 바꿨습니다. 개별 blob 보고서를 `playwright merge-reports`로 합치고 핵심 검사 보고 도구를 실행했습니다. 패키지 대조는 7-Zip과 설치 파일 3개를 준비하고 `npm run check:packages -- /path/to/tested.asar`로 실행합니다.
 
 ## 한계와 주의점
 

@@ -22,7 +22,7 @@ node desktop/check-device.mjs "/path/to/downloads"
 
 PowerShell에서는 `node desktop/check-device.mjs "C:\Afterbell QA"`처럼 지정합니다. `npm run check:device -- "경로"`도 같습니다. 인수가 없으면 `AFTERBELL_RELEASE_DIR`을 읽고, 변수도 없으면 `desktop/dist`에서 찾습니다.
 
-두 버전의 파일 크기와 SHA-256을 `desktop/upgrade-from.json` 및 `landing/releases.json`과 비교합니다. 서명된 파일로 전환할 때는 승인한 파일의 버전표를 먼저 검토하세요. 현재 후보는 Mac 임시 서명, Windows 미서명 상태입니다. 운영체제의 실행 차단이나 경고가 발생하면 보호 기능을 변경하지 말고 차단 사실과 기기 정보를 남기세요.
+두 버전의 파일 크기와 SHA-256을 `desktop/upgrade-from.json` 및 `desktop/releases.json`과 비교합니다. 서명된 파일로 전환할 때는 승인한 파일의 버전표를 먼저 검토하세요. 현재 후보는 Mac 임시 서명, Windows 미서명 상태입니다. 운영체제의 실행 차단이나 경고가 발생하면 보호 기능을 변경하지 말고 차단 사실과 기기 정보를 남기세요.
 
 별도로 설치한 후보 앱에서 시스템 암호화를 확인할 때는 `npm run check:connection -- --require-encrypted "$APP"`를 실행합니다. `$APP`은 Mac의 `Afterbell.app/Contents/MacOS/Afterbell`, Windows의 설치된 `Afterbell.exe` 경로입니다. 임시 프로필에서 임의의 테스트 키를 만들고 격리된 RPC 응답으로 검증합니다. `--live`를 추가하면 실제 공개 HTTPS·WSS 주소로 연결하여 위젯에서 공급자를 바꾼 뒤 새 체결을 기다립니다. 개인 키 입력은 필요하지 않습니다.
 

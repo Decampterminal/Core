@@ -72,7 +72,6 @@ npm run check:desktop
 npm run check:protocol
 npm run check:solana
 npm run check:ui -- --workers=1 --timeout=90000 --forbid-only --fail-on-flaky-tests --reporter=list,./tests/acceptance-reporter.js
-npm run check:staging
 npm run check:packages
 ```
 

@@ -1,6 +1,6 @@
 # Afterbell 0.6.2 설치 파일 무결성 확인
 
-2026년 12월 13일 UTC, Linux x64에서 검사했습니다. **설치 파일 세 개의 크기와 SHA-256이 기존 [배포 버전표](../landing/releases.json)와 일치했습니다.** 검사 과정에서 설치 파일과 버전표를 다시 만들지 않았습니다.
+2026년 12월 13일 UTC, Linux x64에서 검사했습니다. **설치 파일 세 개의 크기와 SHA-256이 기존 [배포 버전표](../desktop/releases.json)와 일치했습니다.** 검사 과정에서 설치 파일과 버전표를 다시 만들지 않았습니다.
 
 | 대상 | 바이트 | SHA-256 |
 | --- | ---: | --- |
@@ -41,7 +41,7 @@ Apple Developer ID와 공증, Windows 게시자 검증은 완료되지 않았습
 
 ## 저장소에서 다시 검사하기
 
-[개발 환경](release.md#개발-환경과-검사)을 준비하고 세 파일을 `desktop/dist/`에 두거나 `AFTERBELL_RELEASE_DIR`에 폴더를 지정합니다. 기존 [버전표](../landing/releases.json)는 그대로 둡니다.
+[개발 환경](release.md#개발-환경과-검사)을 준비하고 세 파일을 `desktop/dist/`에 두거나 `AFTERBELL_RELEASE_DIR`에 폴더를 지정합니다. 기존 [버전표](../desktop/releases.json)는 그대로 둡니다.
 
 ```sh
 npm run build:room

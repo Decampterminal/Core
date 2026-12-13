@@ -1,5 +1,3 @@
-// Run against the production site already built by check:all. Invoking the
-// check:ui pre-hook here would replace it with the development build.
 import {spawnSync} from "node:child_process";
 import {globSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync} from "node:fs";
 import {join,relative} from "node:path";
@@ -10,15 +8,13 @@ import desktop from "../desktop/package.json" with {type:"json"};
 // Floors guard against missing test files and conditional PowerShell tests.
 // New cases count automatically and must pass too.
 const suites=[
-  ["desktop",61,"desktop/*.test.mjs"],
-  ["operations",17,"ops/operations.test.mjs"],
-  ["site",2,"ops/site.test.mjs"],
-  ["staging",1,"landing/staging.test.mjs"],
+  ["desktop",63,"desktop/*.test.mjs"],
+  ["operations",16,"ops/operations.test.mjs"],
   ["solana",3,"tests/solana-mainnet.mjs"],
   ["chat",53,"chat-core/tests/*.test.js"],
   ["chat-batch",3,"tests/chat-batch.mjs"],
   ["protocol",112,"protocol/tests/*.test.mjs"],
-  ["ui",169]
+  ["ui",151]
 ];
 
 mkdirSync("test-results",{recursive:true});

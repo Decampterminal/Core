@@ -2,7 +2,7 @@ import {createHash} from "node:crypto";
 import {createReadStream} from "node:fs";
 import {lstat,open,writeFile,rename} from "node:fs/promises";
 import {join,resolve} from "node:path";
-import desktop from "../desktop/package.json" with {type:"json"};
+import desktop from "./package.json" with {type:"json"};
 
 const {version}=desktop;
 if (!/^\d+\.\d+\.\d+$/.test(version)) throw Error("Invalid desktop version.");

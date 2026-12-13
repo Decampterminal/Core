@@ -1,6 +1,6 @@
-# Afterbell 운영 RPC와 도메인
+# decapm 운영 RPC
 
-0.6.6의 운영 RPC 공급자는 **Helius**, 대표 주소는 **`https://afterbell.market`** 으로 지정했습니다. 기준 설정은 [desktop/network.json](../desktop/network.json)입니다. 2026-12-13 UTC 기준으로 운영 키와 도메인 소유권이 확인되지 않아 공개 전환을 보류한 상태입니다. 이 저장소에서 도메인 구매, 유료 플랜 가입, DNS 변경이나 외부 배포를 실행하지 않습니다.
+0.6.6의 운영 RPC 공급자는 **Helius**입니다. 기본 연결 설정은 [desktop/network.json](../desktop/network.json)에 있습니다. 운영 키는 저장소에 포함하지 않습니다.
 
 ## 시세 연결
 
@@ -35,32 +35,14 @@ Solana 차트·시세 목록·체결·가격 위젯이 하나의 연결을 공�
 
 **Automatic**에서 환경 변수 키가 없거나 형식에 맞지 않으면 PublicNode부터 사용합니다. HTTP 요청 실패 시 해당 호스트를 30초 동안 건너뜁니다. WSS 구독이 12초 안에 완료되지 않거나 연결이 끊기면 다음 소켓을 시도합니다. 정상적으로 연결된 예비 소켓은 재접속할 때까지 유지될 수 있습니다. **Automatic**에서 `AFTERBELL_SOLANA_WS`를 지정하면 첫 WSS 주소에만 우선 적용되며 Helius 키는 추가하지 않습니다. 브라우저 시안 역시 운영 키를 읽지 않습니다. [Solana 공용 엔드포인트](https://solana.com/developers/docs/references/clusters)는 응답 제한이 있으므로 예비 연결 결과로 운영 검사를 통과시킬 수 없습니다.
 
-## 사이트 연결
-
-대표 주소는 `www` 없는 루트입니다. 랜딩은 `/`, 문서는 `/docs.html`, 다운로드는 `/download.html`, 위젯은 `/widgets.html`과 `/widget-guide.html`에 둡니다. 앱의 로컬 주소 `afterbell://room`과 데이터 저장 위치는 그대로 유지합니다. 도메인이 없어도 설치된 앱과 P2P 채팅은 동작합니다.
-
-1. [IANA가 안내하는 .market 등록기관](https://www.iana.org/domains/root/db/market.html)의 [RDAP 조회](https://rdap.identitydigital.services/rdap/domain/afterbell.market)와 등록 대행사에서 소유권과 등록 조건을 다시 확인합니다. 조회 결과가 404이거나 DNS가 NXDOMAIN이어도 등록 가능 여부와 가격은 별도로 확인해야 합니다.
-2. 도메인 소유권을 확보한 뒤 정적 호스팅에 `afterbell.market`을 연결합니다. 해당 호스트가 발급한 A·AAAA 또는 루트 별칭 값만 DNS에 적용하고 TLS 인증서 발급을 확인합니다. `www`를 제공한다면 경로를 보존해 대표 주소로 리디렉션합니다.
-3. [서명과 공증](signing.md), [기기 검증](device-checks.md) 후 승인한 세 파일을 `desktop/dist/`에 둡니다. [출시 절차](release.md)에 따라 새 파일의 해시를 확정합니다. 프로젝트 루트에서 Node.js 24와 Python 3으로 아래 명령을 실행합니다.
-
-```sh
-npm ci
-npm run check:operations
-npm run build:production-site
-npm run check:staging
-```
-
-4. `landing/dist/`의 내용만 사이트 루트에 배포합니다. 단일 파일 150 MB 이상을 지원해야 합니다. [정적 사이트 안내](../landing/README.md)의 보안 헤더와 후보 빌드 색인 제외 설정을 확인합니다. `npm run build:landing` 또는 `npm run check:ui`를 따로 실행하면 개발용 출력으로 교체됩니다. 전체 검사 `npm test`는 배포용 출력을 유지합니다.
-5. 키를 주입한 환경에서 `npm run check:production`을 실행합니다. 두 대상이 모두 `PASS`인지 확인한 뒤 실제로 내려받은 세 파일의 SHA-256을 승인한 해시와 대조합니다. 운영 검사는 도메인 등록, 인증서 발급, 설치 파일 업로드를 수행하지 않습니다.
-
 ## 검사 결과 읽기
 
 | 명령 | 확인할 내용 |
 | --- | --- |
-| `npm run check:operations` | 네트워크 없이 인증 경로, 요청 범위, 장애 시 전환, 체인 및 사이트 판정 규칙 검사 |
+| `npm run check:operations` | 네트워크 없이 인증 경로, 요청 범위, 장애 시 전환, 체인 판정 규칙 검사 |
 | `npm run check:public-rpc` | 운영 키 없이 공용 메인넷의 슬롯·거래·블록 시각 및 구독 3건 검사. `DEGRADED`는 예비 소켓으로 전환한 상태 |
 | `npm run check:connection -- --require-encrypted "$APP"` | 임시 프로필의 모의 RPC, 키 교체·초기화와 운영체제 암호화 확인. `--live`를 함께 쓰면 공개 HTTPS·WSS로 직접 변경하고 새 체결을 확인 |
 | `npm run check:rpc-failover -- "$APP"` | [설치판 예비 RPC 전환 검사](validation-0.6.5.md#실시간-시세). 로컬 소켓 연결 중단과 HTTP 429를 재현하고 실제 공용 메인넷 체결과 대조 |
-| `npm run check:production` | Helius 직접 인증, 메인넷 제네시스 해시, 실제 거래와 블록 시각, 서로 다른 구독 3건, 사이트 DNS·HTTPS·대표 주소와 배포 목록의 버전·파일명·크기·해시 대조 |
+| `npm run check:production` | Helius 직접 인증, 메인넷 제네시스 해시, 실제 거래와 블록 시각, 서로 다른 구독 3건 |
 
-운영 검사에서 하나라도 실패하면 종료 코드는 1입니다. 이 검사는 배포 목록의 일치 여부를 검사하며 설치 파일 본문은 내려받지 않습니다. Helius 검사에 예비 공급자나 사용자 지정 소켓을 쓰지 않습니다. 키가 없으면 Helius 요청을 보내지 않고 도메인 검사를 계속합니다.
+운영 검사가 실패하면 종료 코드는 1입니다. Helius 검사에는 예비 공급자나 사용자 지정 소켓을 쓰지 않습니다. 키가 없으면 Helius 요청을 보내기 전에 검사를 중단합니다.

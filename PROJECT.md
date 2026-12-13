@@ -2,7 +2,6 @@
 
 | 작업 | 폴더 |
 | --- | --- |
-| 랜딩 | [Landing](https://github.com/Decampterminal/Landing) · [로컬 미리보기](landing/preview.html) |
 | 컨트랙트·스왑·브리지 | [contracts](contracts/README.md) · [스왑 연동](contracts/BRIDGE.md) |
 | Mac 패키징·서명 | [desktop/mac](desktop/mac/) |
 | Windows 설치·서명 | [desktop/windows](desktop/windows/) |
@@ -39,23 +38,15 @@ Afterbell은 Mac과 Windows에서 실행하는 **로컬 위젯 트레이딩 앱*
 
 [Mac·Windows 설치 파일 무결성 확인표](docs/validation-0.6.6.md#설치-파일)에 0.6.6 설치 파일 3개의 SHA-256과 기기별 확인 방법을 정리했습니다. `npm run check:packages`로 파일 전체와 내부 앱 코드를 대조할 수 있습니다.
 
-[전체 자동 검사](docs/release.md#전체-자동-검사)는 프로젝트 루트에서 `npm test`로 실행합니다. 0.6.6 기준으로 9개 묶음의 테스트를 실행합니다. 현재 소스의 브라우저 검사 169개에 핵심 검사 46개가 포함됩니다. 배포용 설치 파일 3개와 PowerShell, Chromium, 공개 Solana RPC 연결이 필요합니다.
+[전체 자동 검사](docs/release.md#전체-자동-검사)는 프로젝트 루트에서 `npm test`로 실행합니다. 7개 묶음 중 브라우저 검사 151개에는 핵심 검사 43개가 포함됩니다. PowerShell, Chromium, 공개 Solana RPC 연결이 필요합니다. 설치 파일 3개는 별도의 패키지 검사에 사용합니다.
 
-[운영 설정](docs/operations.md)에서 Helius와 `afterbell.market`을 지정했습니다. 도메인 등록과 운영 키 연결은 아직 확인되지 않았습니다. 설치판은 기기에 API 키가 없을 때 공개 시세 경로를 사용합니다.
+[운영 설정](docs/operations.md)에서 Helius 연결을 구성합니다. 설치판은 기기에 API 키가 없을 때 공개 시세 경로를 사용합니다.
 
 [실기기 설치와 업데이트 검사](docs/device-checks.md)는 Apple silicon Mac, Intel Mac, Windows x64에서 0.6.5 → 0.6.6 업데이트 후 대화와 위젯 보존 여부를 확인합니다. [이전 기기 검사 결과](docs/validation-0.6.1-devices.md)에서 실행 범위를 확인할 수 있습니다.
 
 현재 내려받는 파일은 테스트용입니다. [정식 서명과 공증](docs/signing.md)은 전용 Mac과 Windows 환경에서 실행합니다. `npm run sign:desktop`은 검증에 통과한 파일만 별도 경로에 저장합니다.
 
 [채팅 검증 결과](docs/validation-0.6.1.md)와 [출시 절차](docs/release.md)에서 플랫폼별 검사와 서명 전 남은 작업을 볼 수 있습니다. 설치판은 `desktop/room.html`을 내장합니다. 처음에는 빈 방으로 시작하고, 본인과 연결한 상대가 서명한 글만 표시합니다. 새 글은 충전 없이 보냅니다. 예전 서명 기록을 불러와도 모의 잔액과 대기 건수는 표시하지 않습니다. 로컬 채팅 키와 대화를 암호화된 `.abmove` 파일 하나로 [새 기기에 옮길 수 있습니다](docs/desktop.md#새-기기로-옮기기). `frontend/room.html`은 기존 잔액·묶음 처리 동작을 재현하는 브라우저 시안입니다.
-
-## 랜딩 페이지와 Docs
-
-메인 사이트는 [landing/](https://github.com/Decampterminal/Landing)에 있습니다. 앱과 Python API를 실행하지 않아도 독립적으로 열립니다. Node.js 24와 Python 3 환경에서 `npm ci`, `npm run build:landing`, `npm run serve:landing` 순으로 실행하고 [랜딩](http://127.0.0.1:5174/), [Docs](http://127.0.0.1:5174/docs.html), [위젯](http://127.0.0.1:5174/widgets.html), [편집기](http://127.0.0.1:5174/widget-guide.html#editor), [다운로드](http://127.0.0.1:5174/download.html)를 확인합니다.
-
-사이트의 검색 버튼이나 `⌘ K` / `Ctrl K`로 Docs, 위젯 가이드, 템플릿 9종을 찾습니다. [위젯 키트](http://127.0.0.1:5174/templates/Afterbell-widget-kit.zip)에는 스키마, 프롬프트와 로컬 검증기가 들어 있습니다. [업데이트 실습](http://127.0.0.1:5174/widget-guide.html#check-update)에서는 서울 세션 두 버전을 비교하고 데스크톱에서 업데이트와 복구를 따라 할 수 있습니다.
-
-설치 파일 세 개까지 포함하려면 [배포용 빌드 안내](https://github.com/Decampterminal/Landing)를 참고하세요. `npm run release:landing`은 파일 크기와 SHA-256을 모두 확인합니다. `npm run check:landing`은 화면 배치, 검색, 오프라인 편집, 다운로드한 위젯의 설치·업데이트·복구를 검사합니다. [사이트 검증 결과](docs/validation-0.6.0-site.md)에는 전달 파일별 용도와 검증 범위가 있습니다.
 
 ## 데스크톱 앱
 
@@ -99,7 +90,7 @@ npm ci
 npx playwright install chromium
 ```
 
-`npm run check:ui-data`는 `@acceptance`가 붙은 핵심 검사 46개를 실행합니다. 서로 다른 테스트가 25개 이상이고 선택한 항목이 모두 첫 실행에 통과해야 성공합니다. 건너뛴 항목이나 `test.only`가 있어도 실패합니다.
+`npm run check:ui-data`는 `@acceptance`가 붙은 핵심 검사 43개를 실행합니다. 서로 다른 테스트가 25개 이상이고 선택한 항목이 모두 첫 실행에 통과해야 성공합니다. 건너뛴 항목이나 `test.only`가 있어도 실패합니다.
 
 | 파일 | 핵심 검사 | 주요 확인 항목 |
 | --- | ---: | --- |
@@ -109,13 +100,12 @@ npx playwright install chromium
 | [recovery.spec.js](tests/recovery.spec.js) | 2 | 두 사본 동시 손상, 오래된 백업 차단, 여러 작성자의 원자적 복구, 저장 공간 부족 후 재시도 |
 | [widget-tools.spec.js](tests/widget-tools.spec.js) | 5 | 위젯 제작, 별도 프로필의 GitHub 설치와 업데이트, 변경 검토와 복원, 독립 복사본, 저장 충돌 |
 | [desktop.spec.js](tests/desktop.spec.js) | 4 | 설치판의 빈 방, 구버전 기록과 삭제, 브라우저 시안과 피어 연결, 이전 전송권을 모두 쓴 기록에서 새 글 작성 |
-| [landing.spec.js](tests/landing.spec.js) | 3 | 템플릿 9종 설치, 키보드 문서 검색, 예제 ZIP 검사와 오프라인 업데이트·복구 |
 | [transfer.spec.js](tests/transfer.spec.js) | 3 | 대화 이전, 잘못된 암호와 파일 변조, 부분 저장 방지, 웹에서 데스크톱으로 이동 |
 | [storage.spec.js](tests/storage.spec.js) | 5 | 구 기록 이관, 저장 실패, 동시 쓰기, 저장 차단, 같은 브라우저에서 주소별 기록과 크레딧 분리 |
 
 `npm run check:ui`는 핵심 검사를 포함한 브라우저 테스트를 실행합니다. 320px·390px·521px·641px·1050px·1440px 화면에서 버튼 안쪽 글자 위치, 한 줄 정렬, 터치 대상 크기, 가로 넘침, 헤드라인 위치를 DOM 수치로 검사합니다. 웹폰트를 불러오지 못한 상태와 작은 화면에서의 검색, 모의 공동 매수도 확인합니다. 디자인 기준은 [AGENTS.md](AGENTS.md)에 있습니다.
 
-두 명령은 먼저 단일 HTML을 빌드하고 로컬 프런트 서버(5273), 분리한 랜딩(5274), API(8300), 임시 SQLite를 사용합니다. 외부 지갑과 시세 서비스는 테스트용 응답으로 검증합니다. 전체 결과를 JSON으로 저장하려면 Bash에서 `PLAYWRIGHT_JSON_OUTPUT_FILE=./test-results/ui-data.json npm run check:ui -- --reporter=list,json`을 실행합니다.
+두 명령은 먼저 단일 HTML을 빌드하고 로컬 프런트 서버(5273), API(8300), 임시 SQLite를 사용합니다. 외부 지갑과 시세 서비스는 테스트용 응답으로 검증합니다. 전체 결과를 JSON으로 저장하려면 Bash에서 `PLAYWRIGHT_JSON_OUTPUT_FILE=./test-results/ui-data.json npm run check:ui -- --reporter=list,json`을 실행합니다.
 
 ### 차트
 
@@ -143,7 +133,7 @@ npx playwright install chromium
 
 | 폴더 | 내용 |
 | --- | --- |
-| `frontend/` | 반응형 랜딩, 채널과 채팅, 시장 보드, 공동 매수와 거래 기록 화면 |
+| `frontend/` | 반응형 홈 화면, 채널과 채팅, 시장 보드, 공동 매수와 거래 기록 화면 |
 | `server/` | Python HTTP 서버, SQLite 저장소, 샘플 토큰, 신규 론칭 피드 |
 
 ## 데모 사용법

@@ -3,8 +3,6 @@ import {choose} from "./room-helpers.js";
 import {readFile} from "node:fs/promises";
 
 const room=new URL("../frontend/room.html",import.meta.url).href+"#markets";
-const tour=new URL("../landing/preview.html",import.meta.url).href;
-const site="http://127.0.0.1:5274/";
 async function offline(page) {
   await page.context().setOffline(true);
   await page.goto(room);
@@ -184,61 +182,5 @@ test("touch controls fit the smallest chart, list, widget and modal without titl
     await page.locator("#widget-grid .widget-config").tap();
     await expect(page.locator("#widget-dialog")).toBeVisible();
     await expect(page.locator("#rpc-dialog")).toBeHidden();
-  } finally {await page.close();}
-});
-
-test("landing preview gears show provider instructions and open the searchable guide without collecting keys",async({page})=>{
-  for(const url of [site,tour]) {
-    await page.goto(url);
-    await page.locator(".plot").hover();
-    const gear=page.locator(".plot .rpc-trigger");
-    await expect(gear).toHaveCSS("opacity","1");
-    await gear.click();
-    const dialog=page.getByRole("dialog",{name:"RPC settings"});
-    await expect(dialog).toContainText("sample data");
-    await choose(page,"#tour-provider","Helius");
-    await expect(dialog).toContainText("Helius mainnet key");
-    await expect(dialog.locator("input,textarea")).toHaveCount(0);
-    await page.keyboard.press("Escape");
-    await expect(gear).toBeFocused();
-    const pulse=page.locator(".home-widgets [data-view=pulse]");
-    await pulse.hover();
-    await pulse.locator(".rpc-trigger").click();
-    await choose(page,"#tour-provider","Custom RPC");
-    await expect(dialog).toContainText("{key}");
-    await dialog.getByText("Setup guide").click();
-    await expect(dialog).toBeHidden();
-    await expect(page.locator("#rpc")).toBeInViewport();
-    await page.locator("#open-search").click();
-    await page.locator("#search-input").fill("RPC settings API keys");
-    await expect(page.locator("#search-results [role=option]").first()).toContainText("RPC settings");
-    await page.keyboard.press("Enter");
-    await expect(page.locator("#rpc")).toBeInViewport();
-  }
-});
-
-test("landing RPC tour works at phone widths, with aligned actions and no overflow",async({browser})=>{
-  const page=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
-  try {
-    await page.goto(tour);
-    await page.locator(".plot .rpc-trigger").tap();
-    for(const [width,height] of [[320,568],[390,844],[1440,900]]) {
-      await page.setViewportSize({width,height});
-      for(const provider of ["PublicNode","Helius","Custom RPC"]) {
-        await choose(page,"#tour-provider",provider);
-        const issues=await page.locator("#rpc-tour").evaluate(panel=>{
-          const buttons=[...panel.querySelectorAll(".action-row a")].map(n=>n.getBoundingClientRect());
-          const issues=[];
-          if(panel.scrollWidth>panel.clientWidth || document.documentElement.scrollWidth>innerWidth) issues.push("overflow");
-          if(Math.abs(buttons[0].top-buttons[1].top)>1 || buttons.some(b=>b.height<44)) issues.push("alignment");
-          return issues;
-        });
-        expect(issues).toEqual([]);
-      }
-    }
-    await page.locator("#rpc-tour [data-close]").tap();
-    await page.locator("#show-tour").tap();
-    await page.locator("#rpc-tour .primary").tap();
-    await expect(page.locator(".downloads")).toBeVisible();
   } finally {await page.close();}
 });

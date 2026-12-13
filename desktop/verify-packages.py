@@ -95,7 +95,7 @@ def main():
     parser.add_argument("tested_asar", nargs="?", type=Path, help="Reference app.asar from the tested build")
     parser.add_argument("--json", action="store_true", help="Write a JSON report to stdout on success")
     args = parser.parse_args()
-    files = check_installers(folder, version, here.parent / "landing/releases.json")
+    files = check_installers(folder, version, here / "releases.json")
     tested = args.tested_asar.read_bytes() if args.tested_asar else None
     for entry, cpu in zip(files, ("arm64", "x64", None)):
         path = folder / entry["file"]

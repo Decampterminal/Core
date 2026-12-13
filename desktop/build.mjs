@@ -27,8 +27,7 @@ for (const target of targets) {
 
 async function build(target,stage) {
   const folder=await packageApp(target,stage);
-  // A published candidate can be hard-linked into the static site. Build
-  // under a fresh name so a retry never truncates the last good installer.
+  // Build under a fresh name so a retry never truncates the last good installer.
   const root=join(stage,".assembling-"+process.pid+"-decapm-"+version);
   let artifact;
   if (target.startsWith("darwin-")) {

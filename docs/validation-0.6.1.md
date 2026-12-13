@@ -45,4 +45,4 @@ Linux용 Electron과 Chromium을 사용했습니다. Mac과 Windows에서 네이
 
 독립 모듈 ZIP의 별도 폴더에서도 `npm ci`, `npm run build:chat`, `npm test`를 실행했습니다. 다시 빌드한 브라우저 모듈은 ZIP에 들어 있는 파일과 같았으며 코어 검사 21개가 통과했습니다. 이 실행은 위 표에 중복 합산하지 않았습니다.
 
-프로젝트에서 재검사할 때는 `npm run check:chat`, `npm run check:chat-batch`, `npm run check:protocol`, `npm run check:desktop`, `npm run check:ui`를 사용합니다. 패키징한 파일 세 개는 `npm run check:packages`로, 사이트 빌드는 `npm run release:landing`과 `npm run check:staging`으로 확인합니다.
+프로젝트에서 재검사할 때는 `npm run check:chat`, `npm run check:chat-batch`, `npm run check:protocol`, `npm run check:desktop`, `npm run check:ui`를 사용합니다. 패키징한 파일 세 개는 `npm run check:packages`로 확인합니다.

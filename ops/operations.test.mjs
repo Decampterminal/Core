@@ -3,13 +3,12 @@ import assert from "node:assert/strict";
 import {spawnSync} from "node:child_process";
 import {readFile} from "node:fs/promises";
 import {fileURLToPath} from "node:url";
-import {checkDomain,checkRpc,selectProvider} from "./probes.mjs";
+import {checkRpc,selectProvider} from "./probes.mjs";
 import {createReader,providers} from "../desktop/rpc.cjs";
 import {documentResponse,home} from "../desktop/policy.cjs";
 import {marketSocket,socketEndpoints} from "../desktop/market.cjs";
 import pools from "../desktop/pools.json" with {type:"json"};
 import network from "../desktop/network.json" with {type:"json"};
-import release from "../landing/releases.json" with {type:"json"};
 
 const secret="example_test_key_123456";
 const [primary,backup]=providers(secret);
@@ -306,28 +305,10 @@ test("the WebSocket bridge uses three read-only subscriptions, disclosing only t
   } finally {stop();}
 });
 
-test("domain readiness requires DNS, HTTPS, canonical identity and the exact release",async()=>{
-  const files=release.files.map(f=>({...f,file:"decapm-"+release.version+"-"+f.target}));
-  const resolve=async host=>assert.equal(host,"afterbell.market");
-  const request=async (url,options)=>{
-    assert.equal(url.origin,network.origin);
-    assert.equal(options.redirect,"error");
-    return url.pathname==="/releases.json"?Response.json({version:release.version,files}):
-      new Response('<link rel="canonical" href="'+url.href+'"><meta property="og:url" content="'+url.href+'">');
-  };
-  assert.equal((await checkDomain({resolve,request})).downloads,3);
-  await assert.rejects(checkDomain({resolve,request:(url,options)=>
-    request(url.pathname==="/download.html"?new URL(network.origin):url,options)}),/canonical site at \/download/);
-  files[0].sha256="0".repeat(64);
-  await assert.rejects(checkDomain({resolve,request}),/manifest mismatch/);
-  await assert.rejects(checkDomain({resolve,request:async()=>new Response("parked domain")}),/canonical/);
-  await assert.rejects(checkDomain({resolve:async()=>{throw Error();},request}),/does not resolve/);
-});
-
 test("public configuration contains no credentials and browser code cannot select the private endpoint",async()=>{
   assert.equal(new URL(network.origin).origin,network.origin);
   assert.deepEqual(Object.keys(network).sort(),["cluster","fallback","genesisHash","origin","primary","publicSocket"]);
-  for(const filename of ["../desktop/preload.cjs","../previews/solana-feed.js","../landing/build.mjs"]) {
+  for(const filename of ["../desktop/preload.cjs","../previews/solana-feed.js"]) {
     const text=await readFile(new URL(filename,import.meta.url),"utf8");
     assert.doesNotMatch(text,/HELIUS_API_KEY|api-key=/);
   }

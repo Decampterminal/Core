@@ -4,7 +4,7 @@
 
 [설치판 채팅 검증](validation-0.6.1.md)에서 신규 설치, 업그레이드, 시안과의 피어 연결 및 패키지 확인 범위를 볼 수 있습니다. 방을 빌드할 때 시안 모듈이 설치판에 들어가면 중단합니다. 패키징 직전에도 설치판 버전과 시안용 표시의 유무를 확인합니다.
 
-[운영 RPC와 도메인](operations.md)에서 Helius 설정과 공식 주소, 배포 확인 명령과 현재 미완료 항목을 확인하세요.
+[운영 RPC](operations.md)에서 Helius 설정과 연결 확인 명령을 확인하세요.
 
 ## 설치와 데이터 이전
 
@@ -37,15 +37,14 @@ npm run check:ui -- --workers=1 --timeout=90000 --forbid-only --fail-on-flaky-te
 
 ### 전체 자동 검사
 
-`npm test` 또는 `npm run check:all`로 [9개 묶음의 테스트](validation-0.6.6.md#자동-검사)를 한 번에 실행합니다. 위 개발 환경에서 의존성 설치를 마친 뒤 다음 조건을 확인합니다.
+`npm test` 또는 `npm run check:all`로 데스크톱, 운영 RPC, Solana, 채팅, 채팅 배치, 프로토콜, UI 검사를 한 번에 실행합니다. 위 개발 환경에서 의존성 설치를 마친 뒤 다음 조건을 확인합니다.
 
-- [0.6.6 설치 파일 3개](desktop.md#설치-파일)를 `desktop/dist/`에 두거나 세 파일이 들어 있는 폴더를 `AFTERBELL_RELEASE_DIR`로 지정합니다. [버전표](../landing/releases.json)와 크기 또는 SHA-256이 다르면 빌드가 중단됩니다. 배포용 정적 사이트의 최상위 폴더에도 같은 파일이 있습니다.
 - Windows는 `powershell.exe`, macOS와 Linux는 `pwsh`를 PATH에서 찾을 수 있어야 합니다. 없으면 Windows 설치·게시자 정책 검사 두 개가 빠지므로 데스크톱 검사 수가 기준에 미달합니다.
-- 공개 Solana RPC에서 과거 거래 3건을 읽습니다. 운영 키나 지갑은 필요하지 않습니다. 로컬 포트 5273, 5274, 8300은 브라우저 검사가 사용합니다.
+- 공개 Solana RPC에서 과거 거래 3건을 읽습니다. 운영 키나 지갑은 필요하지 않습니다. 로컬 포트 5273, 8300은 브라우저 검사가 사용합니다.
 
-[검사 실행기](../tests/check-all.mjs)는 Node.js 검사와 Chromium 검사 169개의 결과를 합칩니다. 각 묶음의 검사 수가 기준을 충족하고 모든 케이스가 첫 실행에 통과해야 합니다. 새 테스트도 집계합니다. 건너뛰기, 미완료, 재시도, 예상 실패는 통과로 계산하지 않습니다. `@acceptance` 46개는 브라우저 검사에 포함됩니다.
+[검사 실행기](../tests/check-all.mjs)는 Node.js 검사와 Chromium 검사 151개의 결과를 합칩니다. 각 묶음의 검사 수가 기준을 충족하고 모든 케이스가 첫 실행에 통과해야 합니다. 새 테스트도 집계합니다. 건너뛰기, 미완료, 재시도, 예상 실패는 통과로 계산하지 않습니다. `@acceptance` 43개는 브라우저 검사에 포함됩니다.
 
-실행 시 출력된 `test-results/all-*/`에서 전체 항목별 결과와 소요 시간은 `summary.json`, 브라우저 상세 결과는 `html/index.html`과 `playwright.json`에서 확인합니다. 개별 UI 검사는 `test-results/ui/`를 사용합니다. 전체 검사는 배포용 페이지에서 UI를 확인하고 `landing/dist/`에 대표 주소를 유지합니다. 외부 게시, 운영 키·DNS 검사, 실제 OS에서의 설치와 서명 검증은 별도 절차입니다.
+실행 시 출력된 `test-results/all-*/`에서 전체 항목별 결과와 소요 시간은 `summary.json`, 브라우저 상세 결과는 `html/index.html`과 `playwright.json`에서 확인합니다. 개별 UI 검사는 `test-results/ui/`를 사용합니다. 운영 키 검사, 실제 OS에서의 설치와 서명 검증은 별도 절차입니다.
 
 ### 패키징 후 실행 검사
 
@@ -76,7 +75,7 @@ npm run check:ui -- --workers=1 --timeout=90000 --forbid-only --fail-on-flaky-te
 
 ## 배포 파일 준비
 
-`desktop/dist`에 설치 파일 3개를 놓거나 `AFTERBELL_RELEASE_DIR`에 디렉터리를 지정합니다. 기존 후보는 [저장소의 버전표](../landing/releases.json)를 기준으로 검사합니다. 재검사 중 버전표를 다시 만들면 변경된 파일도 새 기준이 되므로 기존 버전표를 보존하세요. [0.6.6 검사 결과와 운영체제별 확인 명령](validation-0.6.6.md#설치-파일)도 참고하세요.
+`desktop/dist`에 설치 파일 3개를 놓거나 `AFTERBELL_RELEASE_DIR`에 디렉터리를 지정합니다. 기존 후보는 [저장소의 버전표](../desktop/releases.json)를 기준으로 검사합니다. 재검사 중 버전표를 다시 만들면 변경된 파일도 새 기준이 되므로 기존 버전표를 보존하세요. [0.6.6 검사 결과와 운영체제별 확인 명령](validation-0.6.6.md#설치-파일)도 참고하세요.
 
 ```sh
 npm run build:room
@@ -87,10 +86,10 @@ npm run check:candidate
 
 1. `check:package-tests`는 임시 파일로 손상, 대상 뒤바꿈, 버전표 및 체크섬 오류, ASAR 내용 변경을 확인합니다.
 2. `check:packages`는 압축 해제 전에 세 파일의 버전, 이름, 크기와 SHA-256을 대조합니다. 설치 파일 폴더에 개별 `.sha256` 또는 세 파일용 `SHA256SUMS.txt`가 있으면 함께 대조합니다. 이후 Mac 리소스와 실행 파일, Windows 설치·실행·제거 파일의 형식, 세 앱의 ASAR 내부 해시와 소스 일치를 확인합니다. 공통 ASAR가 있으면 `npm run check:packages -- /path/to/app.asar`로 비교합니다. `npm run --silent check:packages -- --json`은 결과를 JSON으로 출력합니다.
-3. `check:candidate`는 패키지 회귀 검사, 전체 자동 검사, 실제 설치 파일 검사를 순서대로 실행합니다. 운영 RPC와 도메인의 실제 연결은 [운영 설정](operations.md)의 `npm run check:production`에서 확인합니다.
+3. `check:candidate`는 패키지 회귀 검사, 전체 자동 검사, 실제 설치 파일 검사를 순서대로 실행합니다. 운영 RPC 연결은 [운영 설정](operations.md)의 `npm run check:production`에서 확인합니다.
 
 새 빌드나 정식 서명으로 설치 파일이 바뀌면 먼저 빌드별 체크섬과 서명 검사를 마칩니다. 검토용 별도 작업 공간에서만 `npm run release:manifest`로 새 버전표를 만들고 `npm run check:packages`를 실행합니다. 이전 해시와 변경 내역을 검토한 뒤 새 버전표를 승인합니다.
 
-## 공개 전 결정
+## 공개 전 확인
 
-현재 다운로드 페이지에는 후보 빌드의 서명 상태가 표시되며 `_headers`에 검색 색인 제외 설정이 들어 있습니다. [정적 배포 안내](../landing/README.md)를 참고하세요. 공개 전에는 서명된 최종 파일로 해시를 다시 만들고 다운로드 안내, 지원 연락처, 개인정보 처리 안내와 실제 호스팅의 접속 로그 설정을 확정합니다. 도메인과 HTTPS, 직접 다운로드, 캐시 및 보안 헤더를 스테이징 환경에서 검사한 후 색인 설정과 게시 여부를 결정합니다. 새 버전은 수동 설치 방식입니다.
+[서명과 공증](signing.md), [기기별 설치 및 업데이트 검사](device-checks.md)를 마친 뒤 승인한 최종 파일의 해시를 버전표와 대조합니다. 새 버전은 수동 설치 방식입니다.

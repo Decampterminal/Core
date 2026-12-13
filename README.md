@@ -1,6 +1,6 @@
 # Core
 
-This repository contains the **decapm** desktop trading terminal, chat engine, protocol code and settlement contract sources. The [landing site](https://github.com/Decampterminal/Landing) is maintained separately. Website integration tests use the pinned `landing/site` submodule.
+This repository contains the **decapm** desktop trading terminal, chat engine, protocol code and settlement contract sources.
 
 ## Build the terminal
 
@@ -28,18 +28,19 @@ npm test --prefix contracts/montra
 
 The [contract sources](contracts/README.md) and [Montra simulation](contracts/montra/README.md) are for development. These checks do not publish a token, deploy contracts or send funds. Do not use production keys or real funds for local tests.
 
-## Run the website integration tests
+## Check the terminal UI
 
-Install Python 3 with the packages in `server/requirements.txt`. The test runner expects `python3` on PATH. Use a GitHub account with access to both repositories.
+Install Python 3 with the packages in `server/requirements.txt`. The test runner expects `python3` on PATH.
 
 ```sh
-git submodule update --init --recursive
 python3 -m pip install -r server/requirements.txt
 npx playwright install chromium
 npm run check:ui
 ```
 
-The application and local protocol checks work without the site checkout. Release checks use the installer checksums in `landing/releases.json` and require the matching packages in `desktop/dist/`. Installer binaries, local databases and credentials are excluded from Git.
+Run `npm test` for all seven suites. The desktop checks use PowerShell (`powershell.exe` on Windows or `pwsh` on macOS and Linux). The Solana checks read three historical transactions from a public RPC endpoint.
+
+For `npm run check:packages` or `npm run check:candidate`, put the three installers listed in [desktop/releases.json](desktop/releases.json) in `desktop/dist/` or set `AFTERBELL_RELEASE_DIR` to their directory. Installer binaries, local databases and credentials are excluded from Git.
 
 ## Project guide
 

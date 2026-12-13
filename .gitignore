@@ -6,12 +6,8 @@ test-results/
 playwright-report/
 chat-core/dist/
 desktop/dist/
+desktop/releases.json.new
 desktop/room.html
-landing/dist/
-landing/archives/
-landing/preview.html
-landing/.stage-*/
-landing/releases.json.new
 .env
 .env.*
 *.p8
