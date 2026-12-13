@@ -93,3 +93,11 @@ npm run check:candidate
 ## 공개 전 확인
 
 [서명과 공증](signing.md), [기기별 설치 및 업데이트 검사](device-checks.md)를 마친 뒤 승인한 최종 파일의 해시를 버전표와 대조합니다. 새 버전은 수동 설치 방식입니다.
+
+## main 브랜치의 테스트 빌드 자동 배포
+
+`main`에 푸시하면 GitHub Actions에서 macOS Apple silicon, macOS Intel, Windows x64 설치 파일을 빌드하고 각 운영체제에서 실행을 검사합니다. 검증을 통과한 세 파일을 비공개 R2 버킷으로 올리고, 다시 읽어 SHA-256을 확인한 뒤에만 현재 릴리스 목록을 변경합니다. 이후 랜딩은 R2의 릴리스 목록을 읽어 버튼, 파일 크기, 체크섬을 갱신합니다.
+
+GitHub 저장소 변수에 `CLOUDFLARE_ACCOUNT_ID`와 `R2_INSTALLERS_BUCKET`을 설정합니다. 같은 저장소에 비밀 값 `R2_ACCESS_KEY_ID`와 `R2_SECRET_ACCESS_KEY`를 설정합니다. R2 자격 증명은 해당 버킷의 객체 읽기와 쓰기 권한만 사용합니다. Cloudflare Pages의 `INSTALLERS` 바인딩은 같은 버킷을 가리킵니다.
+
+수동으로 테스트 파일을 게시하려면 GitHub Actions에서 `main` 브랜치를 선택하고 `publish`를 켭니다. 게시 경로에는 임시 서명한 Mac 빌드와 서명하지 않은 Windows 빌드가 올라갑니다. 게시자 서명과 공증이 필요한 배포는 기존 서명 워크플로를 사용합니다.
