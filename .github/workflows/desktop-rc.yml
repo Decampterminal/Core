@@ -191,7 +191,11 @@ jobs:
 
   publish_candidate:
     needs: native
-    if: ${{ !inputs.sign && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish) && vars.R2_INSTALLERS_BUCKET != '' }}
+    # The optional signing job is skipped for candidates. Require all native checks.
+    if: >-
+      ${{ !cancelled() && needs.native.result == 'success' && !inputs.sign &&
+          github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish) &&
+          vars.R2_INSTALLERS_BUCKET != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
