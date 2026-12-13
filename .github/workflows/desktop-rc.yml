@@ -15,7 +15,7 @@ on:
 
 concurrency:
   group: desktop-release-${{ github.ref }}-${{ inputs.sign && 'signed' || 'candidate' }}
-  cancel-in-progress: ${{ !inputs.sign }}
+  cancel-in-progress: ${{ github.event_name == 'push' && github.run_attempt == 1 }}
 
 permissions:
   contents: read
@@ -187,6 +187,7 @@ jobs:
             desktop/dist/decapm-*-${{ matrix.artifact_suffix }}.sha256
           if-no-files-found: error
           compression-level: 0
+          overwrite: true
 
   publish_candidate:
     needs: native
