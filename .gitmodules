@@ -1,0 +1,3 @@
+[submodule "landing"]
+	path = landing/site
+	url = ../Landing.git

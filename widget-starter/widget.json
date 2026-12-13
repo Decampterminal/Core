@@ -1,0 +1,11 @@
+{
+  "format": "afterbell.widget/v1",
+  "id": "example.market-pulse",
+  "version": "1.0.0",
+  "name": "Market pulse",
+  "description": "Follows the token and time range selected on the chart.",
+  "blocks": [
+    { "type": "quote", "symbol": "active", "trend": true },
+    { "type": "stats", "symbol": "active", "fields": ["high", "low", "volume"] }
+  ]
+}

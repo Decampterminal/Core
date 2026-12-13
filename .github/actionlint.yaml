@@ -1,0 +1,4 @@
+self-hosted-runner:
+  labels:
+    - afterbell-signing
+    - afterbell-device

@@ -1,0 +1,60 @@
+#market.show-widgets #market-settings {display:none}
+.widget-card .widget-controls {margin:0;flex:none;gap:0}
+.widget-card .widget-config {display:grid;place-items:center}
+.widget-config svg {width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round}
+.widget-card>.bar:has(.widget-controls) {gap:4px}
+#data-dialog .bar:has(#data-settings) {margin-top:10px;gap:4px}
+#data-dialog #data-rpc {margin:0;overflow-wrap:anywhere}
+#data-settings {flex:none;padding-inline:11px;background:#ffffff12}
+#data-settings:hover {background:#ffffff23}
+@media (hover:hover) and (pointer:fine) {
+  .widget-card:not(:hover,:focus-within) .widget-config {opacity:0}
+  #quote:not(:hover,:focus-within) #chart-settings,
+  #market:not(:hover,:focus-within) #market-settings,
+  .widget-card:not(:hover,:focus-within) .rpc-trigger {opacity:0;pointer-events:none}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .rpc-trigger {transition:opacity .14s ease,background-color .14s ease}
+}
+@container list (max-width:355px) {
+  #market #trades-toggle span {display:none}
+  #market #trades-toggle[aria-expanded=false] svg:first-child,
+  #market #trades-toggle[aria-expanded=true] svg:nth-child(2) {display:block}
+}
+@container list (max-width:248px) {
+  #market-heading {font-size:16px}
+}
+@container quote (max-width:315px) {
+  #quote .identity .coin {display:none}
+  #quote .identity {gap:4px}
+}
+@container quote (max-width:251px) {
+  #quote h1 {font-size:19px}
+  #quote .bar {gap:3px}
+  #quote #pair,#quote #move {font-size:11px}
+}
+#rpc-dialog p {color:var(--ui-muted);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+#rpc-dialog .rpc-description {margin:6px 0 20px}
+#rpc-dialog .dialog-form {align-items:stretch}
+#rpc-dialog .ui-select {font-weight:500}
+#rpc-dialog .rpc-entry {position:relative;min-width:0}
+#rpc-dialog .rpc-entry input {padding-right:48px}
+#rpc-dialog .rpc-entry input::placeholder {color:#a1a1a1;opacity:1}
+#rpc-dialog .rpc-entry button {position:absolute;inset:0 0 auto auto}
+#rpc-dialog .rpc-entry button[aria-pressed=false] path:last-child {display:none}
+#rpc-dialog .action-row {margin:4px 0 0}
+#rpc-dialog .action-row button {flex:1;padding-inline:4px;background:#ffffff12}
+#rpc-dialog .action-row button:hover {background:#ffffff24}
+#rpc-dialog .action-row .primary {background:#fafafa;color:#111}
+#rpc-dialog .action-row .primary:hover {background:#ddd}
+#rpc-dialog :disabled {opacity:.55;cursor:default}
+#rpc-dialog #rpc-hint {margin-top:-5px}
+#rpc-dialog :is(#rpc-hint,#rpc-storage) {font-size:13px}
+#rpc-dialog #rpc-status {color:white;margin-top:14px}
+#rpc-toast {
+  position:fixed;left:50%;bottom:max(38px,calc(env(safe-area-inset-bottom) + 20px));
+  transform:translateX(-50%);z-index:49;width:max-content;max-width:calc(100% - 24px);
+  padding:12px 18px;background:#f4f4f4;color:#121212;box-shadow:0 3px 24px #0006;
+  font-size:14px;font-weight:500;text-align:center;border-radius:24px;pointer-events:none;
+}
+@media (max-width:850px) {#rpc-toast {bottom:calc(env(safe-area-inset-bottom) + 84px)}}

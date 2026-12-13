@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>decapm · Trading room</title>
+<link rel="icon" type="image/png" sizes="48x48" href="../desktop/assets/favicon-48.png">
+<link rel="stylesheet" href="../frontend/fonts/roboto.css">
+<style>
+:root {color-scheme:dark;font-size:16px;line-height:1.45;background:#151515;color:#f4f4f4;--quiet:#adadad}
+* {box-sizing:border-box}
+body {margin:0;width:100%;overflow:hidden}
+button,input {font:inherit;color:inherit;background:#282828;border:0;border-radius:999px;min-height:40px;padding:0 15px;min-width:0}
+button {cursor:pointer;font-weight:600;font-size:13px}
+button:hover {background:#3b3b3b}
+:is(button,input,a):focus-visible {outline:2px solid #fff;outline-offset:2px}
+button[aria-pressed="true"],.primary {color:#111;background:#fafafa}
+.primary:hover {background:#ddd}
+h1,h2,p {margin:0}
+h1,h2 {letter-spacing:-.052em;line-height:1.2}
+h1 {font-size:30px}
+h2 {font-size:21px}
+small,.muted,time {color:var(--quiet);font-size:12px;font-weight:400;letter-spacing:normal}
+.bar,.identity,.actions,form,.name {display:flex;align-items:center;gap:10px}
+.bar {justify-content:space-between}
+.actions {gap:6px}
+.actions button {min-height:44px;white-space:nowrap}
+main {--layout:desktop;--list-default:286px;--chart-min:374px;--text-default:14px}
+.quote {container:quote / inline-size;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:14px}
+.identity {gap:14px}
+.coin,.avatar {flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
+#pair {display:block;font-size:13px;font-weight:500;color:#aaa}
+#price {display:block;font-variant-numeric:tabular-nums;font-size:28px;line-height:1.18;font-weight:650;letter-spacing:-.045em}
+#move {font-size:14px;font-weight:500}
+.gain {color:var(--gain)}
+.loss {color:var(--loss)}
+.stats {display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stats strong {display:block;margin-top:2px;font-size:16px;letter-spacing:-.02em}
+.plot {position:relative;min-height:0;min-width:0;overflow:hidden}
+#chart {position:absolute;inset:0}
+#chart:focus-visible {outline-offset:-2px}
+#chart-reading {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#chart-empty {position:absolute;inset:0;display:grid;place-items:center;color:var(--quiet);font-size:14px;background:#151515}
+#range {gap:15px;font:500 14px var(--font);color:#fff;background:#2b2b2b;border:0;border-radius:16px;padding:0 12px;min-height:44px;cursor:pointer}
+#quote .chart-tools {gap:8px;margin:0}
+#market-status,.chart-tools a {display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1.2;color:#ccc;font-weight:500;min-height:44px;padding:0;background:none;text-decoration:none;white-space:nowrap}
+#market-status::before {content:"";width:6px;height:6px;border-radius:50%;background:#888}
+#market-status[data-state=Live]::before {background:var(--gain)}
+#market-status:is(:hover,:focus-visible),.chart-tools a:hover {color:#fff;text-decoration:underline}
+.chart-tools a {margin-left:auto;font-weight:600}
+#data-swap {margin-top:14px;background:#171717;border-radius:16px;padding:12px 14px 4px}
+#data-swap strong {display:block;font-size:16px;margin:3px 0;font-weight:600}
+#data-swap a {font-size:13px}
+#data-dialog p {color:#ccc;margin-top:12px;font-size:14px}
+#data-dialog a {color:#fff;min-height:44px;display:inline-flex;align-items:center}
+#data-dialog .action-row {margin:16px 0 0;justify-content:space-between;font-size:14px}
+#market {container:list / inline-size;min-height:0;display:flex;flex-direction:column;padding-bottom:12px}
+#market>div.market-row {flex:none}
+#rows {display:grid;grid-auto-rows:minmax(max-content,1fr);flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#555 transparent}
+#market .market-heading {position:relative}
+.market-heading .layout-button {display:none}
+#market.show-widgets #trades-toggle,#market.show-trades #widget-switch,
+#trades-toggle[aria-expanded=false] svg:nth-child(2),#trades-toggle[aria-expanded=true] svg:first-child {display:none}
+#trade-panel {display:flex;flex-direction:column;min-height:0}
+#trade-list {overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#555 transparent;overflow-anchor:none}
+#trade-empty {text-align:center;color:var(--quiet);font-size:14px;padding:18px 4px}
+#trade-panel .trade-fields {display:grid;grid-template-columns:.65fr 1.15fr 1.15fr 1.1fr 1fr;align-items:center;
+  gap:8px;min-width:0;padding:0 8px;text-align:right}
+#trade-panel .trade-fields>:first-child {text-align:left}
+#trade-labels,.trade-row {display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center}
+#trade-labels {padding-block:4px}
+#trade-labels>small:last-child {text-align:center}
+.trade-row {border-radius:12px;font-variant-numeric:tabular-nums}
+.trade-row button {background:none;border-radius:12px;min-height:44px;font-size:14px;font-weight:500;line-height:1.3}
+.trade-row :is(button,a):focus-visible {outline-offset:-2px}
+.trade-row :is(button:enabled,a):hover {background:#303030}
+.trade-row a {display:grid;place-items:center;width:44px;min-height:44px;height:100%;border-radius:12px;color:#ccc;text-decoration:none}
+.trade-row a svg {width:16px;height:16px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;fill:none}
+.trade-row time {color:#ccc;font-size:13px;margin:0}
+.trade-row time small {display:block}
+.trade-row button:disabled {opacity:1;cursor:default}
+.trade-row .trade-fields span {overflow-wrap:anywhere}
+.trade-short {display:none}
+@container list (max-width:400px) {
+  .trade-short {display:inline}
+  .trade-full {display:none}
+}
+@container list (max-width:535px) {
+  #trade-panel .trade-fields {grid-template-columns:1fr 1.25fr 1fr;gap:2px 4px;font-size:12px;padding:4px}
+  .trade-row time {grid-area:2/1/3/3;justify-self:start;font-size:11px}
+  .trade-row .trade-total {grid-area:2/2/3/4;justify-self:end;font-size:11px;color:var(--quiet)}
+  .trade-row .trade-total::before {content:"Total "}
+  .trade-row .trade-total::after {content:" USDC"}
+  #trade-labels .trade-clock,#trade-labels .trade-total {display:none}
+  #trade-labels .trade-side::after {content:" · UTC"}
+  #market:not(.show-widgets) #widget-switch span {display:none}
+}
+@container list (max-width:280px) {
+  #market .widget-actions button {padding:0 5px}
+  #trades-toggle svg {display:none}
+  #trade-panel .trade-fields {font-size:11px;grid-template-columns:minmax(56px,.65fr) minmax(67px,1.25fr) minmax(54px,1fr);padding:3px 0}
+  #trade-labels small {font-size:11px}
+  #trade-labels .trade-size-label {display:none}
+  #trade-labels .trade-side {white-space:nowrap}
+}
+@container list (max-width:250px) {
+  #trade-labels .trade-side::after,.trade-row .trade-total::before {content:""}
+  #trade-panel .trade-fields {grid-template-columns:minmax(23px,.65fr) minmax(65px,1.25fr) minmax(54px,1fr)}
+}
+@container list (max-width:235px) {
+  #trades-toggle[aria-expanded=false] svg:first-child {display:block}
+  #trades-toggle[aria-expanded=false] span {display:none}
+}
+.market-row {display:grid;grid-template-columns:1.45fr 1.1fr .75fr .9fr 1fr;align-items:center;width:100%;text-align:right;gap:8px;padding:9px 13px;background:none;font-variant-numeric:tabular-nums;font-weight:500;font-size:14px;border-radius:14px}
+.market-row[aria-pressed="true"] {background:#292929;color:#fff}
+.market-row small:first-child,.name {text-align:left}
+.name b {display:block}
+.name .coin {width:32px;height:32px;font-size:11px;background:#353535;color:#fff}
+.mini {width:100%;height:32px;min-width:0;display:block;overflow:hidden;pointer-events:none}
+aside {container:chat / inline-size;display:flex;flex-direction:column;gap:7px;min-height:0;position:relative}
+#feed {container-type:inline-size;flex:1 1 0;overflow:auto;scrollbar-width:thin;scrollbar-color:#555 transparent;overscroll-behavior:contain;min-height:0}
+#feed article:last-child {padding-bottom:5px}
+#feed.scrolled {mask-image:linear-gradient(to bottom,transparent,#000 7px)}
+.room-empty {display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100%;text-align:center;padding:18px 4px;gap:10px}
+.room-empty h3 {font-size:22px;letter-spacing:-.04em;line-height:1.15;margin:0}
+.room-empty p {max-width:32ch;color:#b6b6b6;font-size:14px;text-wrap:pretty}
+.room-empty button,#earlier {min-height:44px;margin:8px auto 0;display:block}
+#history-form {margin-top:16px}
+.room-title {font-size:22px;font-weight:750;display:flex;align-items:center;gap:7px}
+.room-title span {display:flex;align-items:center}
+#peer-button {display:grid;justify-items:start;align-content:center;min-height:44px;background:none;padding:0;text-align:left}
+.room-title #peer-button {font-size:inherit}
+#peer-button strong {font-size:inherit;letter-spacing:-.052em;line-height:1.05}
+#peer-button small {font-size:11px;line-height:1.4;white-space:nowrap}
+#peer-button:hover small {color:#fff}
+#peer-panel p {font-size:14px;overflow-wrap:anywhere;color:#ddd;margin:12px 0}
+#peer-panel label {display:grid;gap:5px;color:#ccc;font-size:14px;margin-top:12px}
+#peer-panel textarea {width:100%;padding:10px 12px;resize:vertical;font:14px/1.4 var(--font);color:white;background:#141414;border:0;border-radius:14px;overflow-wrap:anywhere}
+#peer-panel .action-row {margin-top:14px}
+#peer-panel .action-row button {flex:1;padding-inline:6px}
+#peer-panel button:not(.primary,[data-close]) {background:#ffffff16}
+#peer-panel button:not(.primary,[data-close]):hover {background:#ffffff26}
+#peer-panel #peer-problem {font-size:13px;background:#171717;border-radius:14px;padding:12px}
+#peer-roster {margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px;max-height:40dvh;overflow-y:auto}
+#peer-roster li {display:flex;align-items:center;justify-content:space-between;gap:8px;background:#171717;border-radius:16px;padding:12px}
+#peer-roster li>div {min-width:0}
+#peer-roster strong {font-size:14px;font-weight:500}
+#peer-roster span {display:block;color:#c7c7c7;word-break:break-all;font-size:12px;user-select:all}
+#peer-roster button {flex:none;padding-inline:10px;font-size:12px}
+#peer-address {user-select:all}
+#message-verification {background:#171717;margin:14px 0 0;padding:14px;border-radius:16px;font-size:14px;overflow-wrap:anywhere}
+#message-verification dl {display:grid;gap:3px;margin:10px 0 0}
+#message-verification dt {color:var(--quiet);font-size:12px}
+#message-verification dd {margin:0;font-size:13px;user-select:all;line-height:1.35}
+#message-verification dd+dt {margin-top:6px}
+article {display:flex;align-items:flex-start;gap:10px;padding:4px 0}
+article p {line-height:1.4;font-size:var(--chat-text,var(--text-default));margin-top:0;color:#e0e0e0;overflow-wrap:anywhere}
+article>div {flex:1;min-width:0}
+time {margin-left:10px;font-size:11px}
+.avatar {height:34px;width:34px;background:#333;color:#f4f4f4;font-size:13px;font-weight:800;border-radius:12px}
+
+.symbol {display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:12px;padding-inline:9px}
+.symbol img.ui-ticker {width:20px;height:20px}
+.remove {background:transparent;color:#ccc;font-size:12px;padding-inline:8px;min-height:44px}
+#archive {display:flex;justify-content:space-between;align-items:center;font-weight:500;gap:6px;background:none;text-align:left;padding:0;color:#ccc;width:100%;min-height:44px;font-size:14px}
+#archive span {font-variant-numeric:tabular-nums}
+#composer {min-width:0;padding:5px 5px 5px 12px;background:#282828;border-radius:32px}
+#composer input {flex:1;padding:0 6px;outline-offset:-1px}
+#composer button {width:44px;min-height:44px;flex:none;font-size:19px;padding:0}
+#modal p {font-size:14px;line-height:1.45;margin-top:10px}
+.ui-confirm p {white-space:pre-line;overflow-wrap:anywhere}
+@media(min-width:540px) {.ui-panel.ui-confirm {width:min(480px,100%)}}
+#choices {margin-top:18px}
+#choices button {padding-inline:8px}
+nav {display:none}
+[hidden] {display:none!important}
+@media(max-width:1050px) {
+  .market-row {grid-template-columns:1.4fr 1.15fr .85fr .9fr;padding-inline:9px}
+  .trend,.mini {display:none!important}
+}
+@media(max-width:1150px) {
+  aside .actions button {font-size:12px;padding-inline:10px}
+  .room-title {font-size:20px}
+}
+@media(min-width:851px) and (max-height:790px) {
+  main {--list-default:250px;--chart-min:340px}
+  .quote,aside {gap:8px}
+  .market-row {padding-block:6px}
+}
+@media(max-width:850px) {
+  body:not(.desktop-app,.floating-chat) {height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}
+  :where(body:not(.desktop-app)) main {--layout:portrait;--list-default:282px;--chart-min:326px;--text-default:13px;min-width:0}
+  body:not(.desktop-app) .market-heading .layout-button {display:grid}
+  aside {flex:1;gap:4px}
+  button.market-row,#archive {min-height:44px}
+  .quote {gap:10px}
+  body:not(.desktop-app) nav {display:flex;align-items:center;justify-self:center;width:min(100%,310px);padding:5px;gap:4px;border-radius:32px;
+    background:linear-gradient(140deg,#373737e8,#1e1e1ee8 64%,#2c2c2ce8);box-shadow:inset 0 1px 1px #ffffff26,0 5px 16px #0005;
+    -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+  nav a {display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;flex:1;border-radius:26px;color:#ccc;font-size:14px;font-weight:600;text-decoration:none}
+  nav a[aria-current=page] {background:#fafafa;color:#111}
+  nav svg {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  article {padding:3px 0;gap:8px}
+  form input {font-size:16px}
+}
+@media(max-width:520px), (max-width:850px) and (max-height:520px) {
+  .volume {display:none}
+  h1,#price {font-size:22px}
+  h2 {font-size:19px}
+  .identity {gap:8px}
+  .stats {gap:5px}
+  .stats strong {white-space:nowrap;font-size:13px}
+  .stats small {font-size:10px}
+  .market-row {grid-template-columns:1.3fr 1fr .72fr;font-size:12px;padding-inline:6px;gap:6px}
+  main {--list-default:258px;--chart-min:296px}
+}
+@media(max-width:850px) and (max-height:720px) {
+  main {--list-default:218px;--chart-min:286px}
+  .quote {gap:6px}
+  .market-row {padding-block:5px}
+}
+@media(min-width:521px) and (max-width:850px) and (max-height:720px) {
+  main {--list-default:240px;--chart-min:300px}
+}
+@media(min-width:560px) and (max-width:850px) and (max-height:520px) {
+  :where(body:not(.desktop-app)) main {--layout:landscape}
+  .identity .coin {width:30px;height:30px} .name .coin {width:22px;height:22px} .name {gap:5px}
+  .stats strong {font-size:12px}
+}
+@media(min-width:560px) and (max-width:850px) and (max-height:360px) {
+  .quote {gap:4px;padding:8px}
+  .stats {font-size:10px;line-height:1.2}
+}
+@media(max-width:850px) and (max-height:470px) {
+  body {gap:5px;padding-block:max(5px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-bottom))}
+  aside {gap:2px;padding-block:6px}
+  #notice {font-size:12px}
+  #composer {padding-block:0}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  nav {background:#292929;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  nav a {color:white}
+}
+@media(max-width:365px) { .identity .coin {width:30px;height:30px} .name .coin {width:22px;height:22px} .name {gap:5px} .stats strong {font-size:12px} }
+#signin {display:grid;min-width:0;margin-top:14px;gap:11px}
+#submit-login {margin-top:4px}
+#info p {color:#d6d6d6}
+#info .address {word-break:break-all;user-select:all;color:white;font-size:16px}
+#choices:empty {display:none}
+#choices button {flex:1}
+#notice,#error {font-size:14px;color:white}
+button:disabled {opacity:.55;cursor:wait}
+.action-row {display:flex;align-items:center;gap:8px;margin-top:7px}
+article .action-row {gap:6px;margin:-3px 0 -2px}
+article .action-row button {position:relative;min-height:44px;background:transparent;color:#aaa;isolation:isolate}
+article .action-row button::before {content:"";position:absolute;z-index:-1;inset:7px 0;border-radius:20px}
+article .action-row .symbol {color:#f5f5f5;white-space:nowrap}
+article .symbol::before {background:#2b2b2b}
+article .action-row button:hover::before {background:#404040}
+article .action-row .remove {font-weight:500}
+@container (max-width:310px) {
+  article .action-row .symbol {padding-inline:6px;gap:3px}
+  article .action-row .remove {padding-inline:4px}
+}
+
+.byline {display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.byline time {margin:0}
+.byline button {font-size:14px;letter-spacing:.015em;padding:0;min-height:23px;background:transparent}
+.byline button:hover {text-decoration:underline}
+@media(max-width:520px) {
+  .byline {gap:4px 6px}
+  .byline button {font-size:13px}
+  .byline small {font-size:11px}
+  .byline button {position:relative}
+  .byline button::after {content:"";position:absolute;inset:-4px 0}
+}
+@media(max-width:365px) {
+  #choices button {font-size:12px;padding-inline:8px}
+}
+/* Panel widths can change independently of the browser width. */
+@container list (min-width:400px) and (max-width:540px) {
+  .market-row {grid-template-columns:1.2fr 1.28fr .8fr .82fr .87fr;font-size:12px;gap:4px;padding-inline:3px}
+  .market-row .coin {width:24px;height:24px}
+  .name {gap:6px}
+}
+@container list (max-width:399px) {
+  .market-row {grid-template-columns:1.4fr 1.15fr .85fr .9fr;padding-inline:8px}
+  .trend,.mini {display:none!important}
+}
+@container list (max-width:374px) {
+  .market-row {grid-template-columns:1.3fr 1fr .72fr;font-size:12px;padding-inline:6px;gap:6px}
+  .volume {display:none}
+}
+@container list (max-width:264px) {
+  .name {gap:4px}
+  .name .coin {width:20px;height:20px}
+  .market-row {padding-inline:3px;gap:4px}
+}
+@container quote (max-width:402px) {
+  h1,#price {font-size:22px}
+  .stats {gap:5px}
+  .stats strong {font-size:13px}
+  .stats small {font-size:10px}
+  .identity {gap:7px}
+}
+@container chat (max-width:340px) {
+  .actions button {font-size:12px;padding-inline:9px}
+  .room-title {font-size:19px;gap:4px}
+}
+.compose-area {min-width:0;flex:none}
+.room-tools {position:relative;gap:0;margin:0 0 2px}
+.room-tools .layout-button {margin-left:auto}
+.layout-button,.room-tools>button {display:grid;place-items:center;flex:none;width:44px;min-height:44px;padding:0;background:none;color:#bcbcbc}
+.layout-button:hover,.room-tools>button:is(:hover,[aria-expanded=true]) {color:#fff;background:#282828}
+.layout-button svg,.room-tools>button svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.room-tools .insert-panel {position:absolute;bottom:calc(100% + 5px);left:0;display:grid;max-width:100%;max-height:max(60px,100dvh - 204px)}
+.insert-panel button {min-height:44px;padding:0;border-radius:13px;color:#fafafa;background:transparent}
+.insert-panel button:is(:hover,:focus-visible) {background:#ffffff19;outline-offset:-2px}
+#emoji-panel {grid-template-columns:repeat(5,44px)}
+#emoji-panel button {font-size:23px;line-height:1;font-weight:400}
+#ticker-panel {left:42px;width:194px}
+#ticker-panel button {display:flex;align-items:center;gap:8px;padding-inline:10px;font-size:14px}
+#ticker-panel .ui-ticker {width:23px;height:23px;margin:0}
+#ticker-panel small {margin-left:auto}
+@media(max-height:360px) {
+  #ticker-panel {left:0;width:min(100%,316px);grid-template-columns:repeat(3,minmax(0,1fr))}
+  #ticker-panel button {justify-content:center;gap:5px;padding-inline:4px;font-size:13px}
+  #ticker-panel small {display:none}
+}
+#layout-dialog>.bar {margin-bottom:18px}
+.layout-fields {display:grid;gap:10px}
+.layout-fields label {display:grid;gap:0;color:#eee;font-size:15px;font-weight:500}
+.layout-fields output {font-size:13px;color:#c6c6c6;font-weight:400}
+#layout-dialog .action-row {margin-top:12px}
+#layout-dialog #layout-reset {background:#ffffff12}
+#layout-dialog #layout-reset:hover {background:#ffffff25}
+#layout-dialog .action-row button {flex:1}
+#layout-status {font-size:13px;color:#bbb;margin-top:10px}
+@container quote (max-width:342px) {
+  #range {gap:4px;font-size:12px;padding:0 9px}
+  #market-status,.chart-tools a {font-size:11px;gap:4px}
+  .stats strong {font-size:12px}
+  #price {font-size:20px}
+}
+@container quote (max-width:300px) {
+  .stats strong {font-size:11px}
+}
+@container quote (max-width:268px) {
+  #range {gap:2px;padding:0 6px}
+  #market-status::before {display:none}
+  #quote .chart-tools {gap:4px}
+  #price {font-size:17px}
+  .identity .coin {display:none}
+  .stats strong {font-size:10px;letter-spacing:-.04em}
+}
+</style>
+<link rel="stylesheet" href="../frontend/ui.css">
+<link rel="stylesheet" href="./widgets.css">
+<link rel="stylesheet" href="./connection.css">
+<link rel="stylesheet" href="./workspace.css">
+</head>
+<body>
+<header id="desk-bar" hidden aria-label="Workspace">
+  <div class="desk-brand"><img width="23" height="23" src="../desktop/assets/favicon-48.png" alt=""><span>decapm</span></div>
+  <div class="action-row desk-start">
+    <button type="button" id="desk-layouts" aria-haspopup="dialog" aria-label="Choose workspace layout"></button>
+    <button type="button" data-desk="widget" aria-label="Add widget to desk" aria-haspopup="dialog"></button>
+    <button type="button" data-desk="charts" aria-label="Browse desk charts" aria-haspopup="dialog"></button>
+  </div>
+  <div class="action-row desk-end">
+    <button type="button" id="desk-selected" aria-haspopup="menu"></button>
+    <button type="button" data-desk="right" aria-haspopup="menu" aria-label="Split active area right"></button>
+    <button type="button" data-desk="bottom" aria-haspopup="menu" aria-label="Split active area below"></button>
+    <button type="button" data-desk="undo" aria-label="Undo last layout change"></button>
+    <button type="button" data-desk="settings" aria-label="Desk settings" aria-haspopup="dialog"></button>
+  </div>
+</header>
+<main data-page="chat">
+  <section class="quote" id="quote">
+    <div class="bar">
+      <div class="identity"><span class="coin" id="coin"></span><div><h1></h1><span id="pair"></span></div></div>
+      <div style="text-align:right"><strong id="price"></strong><span id="move"></span></div>
+    </div>
+    <div class="stats" id="stats">
+      <div><small id="open-label">Open</small><strong></strong></div>
+      <div><small>High</small><strong></strong></div>
+      <div><small>Low</small><strong></strong></div>
+      <div><small>Volume</small><strong></strong></div>
+    </div>
+    <div class="plot">
+      <div id="chart" role="img" aria-description="Inspect candles with the arrow keys, Home or End. Press Escape to clear, or 0 to reset zoom."></div>
+      <output id="chart-reading" aria-live="polite"></output>
+      <div id="chart-empty">Loading candles…</div>
+    </div>
+    <div class="chart-tools action-row">
+      <button type="button" id="range" aria-label="Chart period" aria-description="Choose a range or candle interval. Use left and right arrows to switch columns."></button>
+      <button type="button" id="market-status" aria-haspopup="dialog" aria-controls="data-dialog" data-tip="Market data sources"></button>
+      <button type="button" id="browse-charts" aria-haspopup="dialog" aria-label="Browse charts" data-tip="Charts · Ctrl / ⌘ K"></button>
+      <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer" aria-label="Lightweight Charts by TradingView">TradingView</a>
+    </div>
+  </section>
+  <div class="ui-splitter" id="list-split" role="separator" tabindex="0" aria-controls="quote market" aria-label="Resize chart and markets"></div>
+  <section id="market"><div class="market-heading">
+    <h2 id="market-heading">Markets</h2>
+    <div class="action-row widget-actions">
+      <button type="button" id="trades-toggle" aria-label="Trades" aria-expanded="false" aria-controls="trade-panel" data-tip="Recent trades">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-4-4m4 14H4l4 4M7 12h10"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M2 12h18"/></svg>
+        <span>Trades</span>
+      </button>
+      <button type="button" id="widget-check-all" hidden aria-label="Check widget updates" data-tip="Check widget updates" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-3L4 10m0 0V4m0 6h6M4 14a8 8 0 0 0 14 3l2-3m0 0v6m0-6h-6"/></svg></button>
+      <button type="button" id="widget-add" hidden aria-label="Add widget" data-tip="Add widget" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+      <button type="button" id="widget-switch" aria-label="Widgets" data-tip="Widgets">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7M17.5 14v7"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M2 12h18"/></svg>
+        <span>Widgets</span>
+      </button>
+      <button type="button" class="layout-button" aria-label="Customize layout" aria-haspopup="dialog" data-tip="Customize layout"></button>
+    </div>
+  </div>
+    <div id="market-labels" class="market-row"><small>Token</small><small>USDC</small><small>24h</small><small class="volume">Volume</small><small class="trend">Trend</small></div>
+    <div id="rows"></div>
+    <div id="trade-panel" role="region" aria-label="Recent trades" hidden>
+      <div id="trade-labels" aria-hidden="true">
+        <div class="trade-fields"><small class="trade-side">Side</small><small>Price (USDC)</small><small><span class="trade-size-label">Size · </span><span id="trade-size"></span></small><small class="trade-total">Total (USDC)</small><small class="trade-clock">Time (UTC)</small></div>
+        <small>Tx</small>
+      </div>
+      <div id="trade-list" role="list"></div>
+      <p id="trade-empty" role="status"></p>
+    </div>
+    <small id="widget-storage" role="status" hidden>Widget changes apply to this tab only.</small>
+    <div id="widget-grid" role="region" aria-label="My widgets" hidden></div>
+  </section>
+  <div class="ui-splitter" id="chat-split" role="separator" tabindex="0" aria-controls="quote market room" aria-label="Resize markets and chat"></div>
+  <aside id="room" aria-label="Trading room">
+    <div class="bar">
+      <h2 class="room-title"><span aria-hidden="true"><img width="23" height="23" src="../desktop/assets/favicon-48.png" alt=""></span><button type="button" id="peer-button" aria-label="Chat connection" aria-haspopup="dialog" data-tip="Chat connection"><strong>decapm</strong><small id="peer-status">Local · Connect</small><small id="global-status" hidden></small></button></h2>
+      <div class="actions">
+        <button type="button" id="pop-chat" aria-label="Pop out chat"></button>
+        <button class="primary" id="login">Sign in</button>
+      </div>
+    </div>
+    <div id="feed" role="log" aria-label="Trading room messages" tabindex="0"></div>
+    <p id="notice" role="status" hidden></p>
+    <div class="compose-area">
+      <div class="room-tools action-row" role="group" aria-label="Message tools">
+        <button type="button" id="insert-emoji" aria-label="Insert emoji" data-tip="Insert emoji" aria-controls="emoji-panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.2 4.2 0 0 0 7 0M9 9.5v.5m6-.5v.5"/></svg>
+        </button>
+        <div hidden class="ui-popover insert-panel" id="emoji-panel" role="dialog" aria-label="Emoji"></div>
+        <button type="button" id="insert-ticker" aria-label="Insert ticker" data-tip="Insert ticker" aria-controls="ticker-panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 5.8v12.4M15 8.9c-.6-.6-1.6-1-2.9-1-1.7 0-3 .8-3 2.1 0 3 5.9 1.1 5.9 4 0 1.4-1.3 2.2-3 2.2-1.4 0-2.4-.4-3.2-1.1"/></svg>
+        </button>
+        <div hidden class="ui-popover insert-panel" id="ticker-panel" role="dialog" aria-label="Tickers"></div>
+        <button type="button" id="insert-position" aria-label="Share position" aria-haspopup="dialog" data-tip="Share position"></button>
+        <button type="button" id="global-chat" aria-label="Global chat" data-tip="Join global chat" aria-pressed="false" aria-haspopup="dialog"></button>
+        <button type="button" id="history" aria-label="Chat backup" aria-haspopup="dialog" data-tip="Chat backup" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.8 7.2M4 5v5h5M12 7v5l3 2"/></svg>
+        </button>
+        <button type="button" class="layout-button" aria-label="Customize layout" aria-haspopup="dialog" data-tip="Customize layout"></button>
+      </div>
+      <form id="composer" novalidate><input required maxlength="500" aria-label="Message" placeholder="Message the room" autocomplete="off"><button class="primary" aria-label="Send">↑</button></form>
+    </div>
+  </aside>
+</main>
+<nav aria-label="Trading room pages">
+  <a href="#chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5c0 4.7-3.8 8.5-8.5 8.5-1.5 0-2.8-.3-4-.9L3 21l1.8-5a8.5 8.5 0 1 1 15.7-4.5Z"/><path d="M8.5 10h7m-7 4h4"/></svg>Chat</a>
+  <a href="#markets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v2m0 6v3m7-18v3m0 6v3m7-8v3m0 6v3"/><rect x="3" y="12" width="4" height="6" rx="1"/><rect x="10" y="6" width="4" height="6" rx="1"/><rect x="17" y="10" width="4" height="6" rx="1"/></svg>Markets</a>
+  <button id="nav-layout" type="button" hidden class="layout-button" aria-label="Customize layout" aria-haspopup="dialog"></button>
+</nav>
+<div hidden id="peer-panel" aria-labelledby="peer-title">
+  <div class="bar"><h2 id="peer-title">Chat connection</h2><button type="button" data-close aria-label="Close connection settings">×</button></div>
+  <p id="peer-note"></p>
+  <p id="peer-problem" role="status" hidden></p>
+  <p id="peer-address" hidden></p>
+  <label id="peer-output-field" hidden><span></span><textarea id="peer-output" rows="2" readonly spellcheck="false"></textarea></label>
+  <label id="peer-input-field" hidden><span></span><textarea id="peer-input" rows="2" maxlength="24000" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+  <div id="peer-actions" class="action-row"></div>
+  <p id="peer-info" role="status" hidden></p>
+  <ul id="peer-roster" aria-label="Connected peers" hidden></ul>
+</div>
+<div hidden id="widget-dialog" aria-labelledby="widget-title">
+  <div class="bar"><h2 id="widget-title">Add widget</h2><button type="button" data-close aria-label="Close widgets">×</button></div>
+  <div id="widget-import">
+    <form id="widget-form" novalidate>
+      <label class="ui-field">GitHub link or widget JSON
+        <textarea id="widget-url" rows="2" placeholder="owner/repo or paste JSON" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      </label>
+      <input type="file" id="widget-file" accept=".json,application/json" hidden>
+      <div class="action-row"><button class="primary" id="widget-fetch" type="submit">Preview</button><button type="button" id="widget-choose">Open file</button><button type="button" id="widget-prompt">AI prompt</button></div>
+    </form>
+    <textarea id="widget-instructions" aria-label="Widget prompt" rows="3" hidden readonly></textarea>
+    <p class="widget-hint" id="widget-help">Copy the prompt to your AI, then paste its JSON above.</p>
+    <h3>Starter widgets</h3>
+    <div class="action-row">
+      <button type="button" data-starter="pulse">Pulse</button>
+      <button type="button" data-starter="watchlist">Watchlist</button>
+      <button type="button" data-starter="clocks">Clocks</button>
+    </div>
+    <h3>Create your own</h3>
+    <div class="action-row widget-templates">
+      <button type="button" data-build="quote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l6-7 4 3 8-9m-6 0h6v6"/></svg>Ticker</button>
+      <button type="button" data-build="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7"/></svg>Stats</button>
+      <button type="button" data-build="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Clock</button>
+      <button type="button" data-build="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v12l-6 6H4zM14 21v-6h6M8 8h8M8 12h4"/></svg>Note</button>
+    </div>
+  </div>
+  <div id="widget-updates" hidden>
+    <p id="widget-progress" role="status"></p>
+    <ul id="widget-results"></ul>
+    <div class="action-row"><button type="button" class="primary" data-close>Done</button><button type="button" id="widget-retry">Check again</button></div>
+  </div>
+  <div id="widget-editor" hidden>
+    <div class="widget-name-row">
+      <label class="ui-field">Widget name<input id="widget-name" maxlength="48" autocomplete="off"></label>
+      <button type="button" id="widget-details" aria-expanded="false" aria-controls="widget-metadata">Details</button>
+    </div>
+    <div id="widget-metadata" hidden>
+      <label class="ui-field">Widget ID<input id="widget-id" maxlength="64" spellcheck="false" autocapitalize="off" autocomplete="off"></label>
+      <label class="ui-field">Version<input id="widget-version" maxlength="20" spellcheck="false" autocomplete="off"></label>
+      <label class="ui-field">Description<textarea id="widget-about" rows="2" maxlength="180" placeholder="Optional"></textarea></label>
+    </div>
+    <div class="widget-block-editor">
+      <div class="action-row" id="widget-block-controls">
+        <button type="button" id="widget-block" aria-label="Current block"></button>
+        <button type="button" id="widget-up" aria-label="Move block up" data-tip="Move up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+        <button type="button" id="widget-down" aria-label="Move block down" data-tip="Move down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
+        <button type="button" id="widget-drop" aria-label="Delete block" data-tip="Delete block"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>
+      </div>
+      <div class="ui-field" id="widget-token-field">
+        <span>Token</span>
+        <div class="action-row">
+          <button id="widget-token" type="button" aria-label="Widget token"></button>
+          <button id="widget-trend" type="button" aria-pressed="false">Trend line</button>
+        </div>
+      </div>
+      <div class="ui-field" id="widget-fields">
+        <span>Market stats · choose up to 3</span>
+        <div class="action-row">
+          <button type="button" data-stat="open">Open</button><button type="button" data-stat="high">High</button>
+          <button type="button" data-stat="low">Low</button><button type="button" data-stat="volume">Volume</button>
+        </div>
+      </div>
+      <div id="widget-zone-field">
+        <label class="ui-field">Time zone<input id="widget-zone" maxlength="64" placeholder="Asia/Seoul" spellcheck="false"></label>
+        <label class="ui-field">Clock label<input id="widget-label" maxlength="32" placeholder="City name"></label>
+      </div>
+      <label class="ui-field" id="widget-text-field">Note<textarea id="widget-text" rows="3" maxlength="400" placeholder="Write a note"></textarea></label>
+    </div>
+    <div class="ui-field">
+      <span id="widget-count">Add block</span>
+      <div class="action-row" id="widget-block-add">
+        <button type="button" data-insert="quote">Ticker</button><button type="button" data-insert="stats">Stats</button>
+        <button type="button" data-insert="clock">Clock</button><button type="button" data-insert="text">Note</button>
+      </div>
+    </div>
+  </div>
+  <div id="widget-review" hidden>
+    <div id="widget-sample" class="widget-card"></div>
+    <p id="widget-description" hidden></p>
+    <p id="widget-source"></p>
+    <ul id="widget-changes" hidden></ul>
+    <p id="widget-permissions" class="widget-hint">Read-only display. No scripts, wallet access or automatic updates.</p>
+    <div class="action-row" id="widget-confirm"><button type="button" class="primary" id="widget-save">Add widget</button><button type="button" id="widget-draft-export" hidden>Save JSON</button><button type="button" id="widget-back">Back</button></div>
+    <div id="widget-manage" hidden>
+      <div class="action-row">
+        <button type="button" id="widget-prev">Earlier</button><button type="button" id="widget-next">Later</button><button type="button" id="widget-wide">Full width</button>
+      </div>
+      <div id="widget-previous" hidden><span></span><button type="button" id="widget-revert">Roll back</button></div>
+      <h3>Share</h3>
+      <div class="action-row">
+        <button type="button" id="widget-export" class="primary">Save JSON</button><button type="button" id="widget-copy">Copy link</button>
+      </div>
+      <p class="widget-hint">Publish widget.json in a public GitHub repo and share the repo link.</p>
+      <div class="action-row">
+        <button type="button" id="widget-update">Check update</button><button type="button" id="widget-edit">Edit</button>
+        <button type="button" id="widget-fork">Edit copy</button><button type="button" id="widget-remove">Remove</button>
+      </div>
+    </div>
+  </div>
+  <p id="widget-message" role="status" hidden></p>
+</div>
+<div hidden id="data-dialog" aria-labelledby="data-title">
+  <div class="bar"><h2 id="data-title"></h2><button type="button" data-close aria-label="Close data sources">×</button></div>
+  <p id="data-status"></p>
+  <p id="data-range"></p>
+  <p id="data-time"></p>
+  <div id="data-swap" hidden>
+    <small id="swap-time"></small>
+    <strong id="swap-price"></strong>
+    <a id="swap-link" target="_blank" rel="noopener noreferrer">View transaction ↗</a>
+  </div>
+  <p>Orca swaps use Solana block time. GeckoTerminal provides historical candles. Prices and volume are in USDC for this pool. Chart times are UTC.</p>
+  <div class="bar"><p id="data-rpc"></p><button type="button" id="data-settings" aria-haspopup="dialog">RPC settings</button></div>
+  <p id="data-storage"></p>
+  <div class="action-row"><button type="button" id="retry-feed" class="primary">Refresh</button>
+    <a id="pool-link" target="_blank" rel="noopener noreferrer">GeckoTerminal ↗</a></div>
+</div>
+<div hidden id="desk-gallery" aria-labelledby="gallery-title">
+  <div class="bar"><h2 id="gallery-title">Layouts</h2><button type="button" data-close aria-label="Close layouts">×</button></div>
+  <div id="desk-gallery-items"></div>
+  <form class="action-row" id="save-layout" novalidate>
+    <input id="layout-name" maxlength="36" autocomplete="off" placeholder="Name this layout" aria-label="Layout name">
+    <button class="primary">Save current</button>
+  </form>
+  <p role="status" id="desk-save-status" hidden></p>
+</div>
+<div hidden id="desk-add" aria-labelledby="desk-add-title">
+  <div class="bar"><h2 id="desk-add-title">Add widget</h2><button type="button" data-close aria-label="Close widget list">×</button></div>
+  <div class="action-row desk-placement">
+    <button type="button" id="desk-target" aria-label="Target area"></button>
+    <button type="button" id="desk-direction" aria-label="Placement"></button>
+  </div>
+  <input id="desk-filter" autofocus autocomplete="off" aria-label="Search widgets" placeholder="Search widgets">
+  <div id="desk-items"></div>
+  <div class="action-row desk-sources"><button type="button" id="desk-import">Create or import</button><button type="button" id="desk-catalog">All charts</button></div>
+</div>
+<div hidden id="layout-dialog" aria-labelledby="layout-title">
+  <div class="bar"><h2 id="layout-title">Layout</h2><button type="button" data-close aria-label="Close layout">×</button></div>
+  <p id="layout-guide"></p>
+  <div class="action-row" id="desk-options"><button type="button" id="desk-charts" aria-haspopup="dialog">Charts</button>
+    <button type="button" id="edit-areas" aria-haspopup="menu">Edit areas</button>
+    <button type="button" id="desk-preset" aria-label="Layout preset">Layouts</button></div>
+  <div class="action-row" id="desk-tools"><button type="button" id="desk-new">Add widget</button><button type="button" id="desk-rpc">RPC &amp; API keys</button></div>
+  <div class="layout-fields">
+    <label id="chat-size-field"><span class="bar"><span>Chat width</span><output></output></span><input class="ui-slider" type="range" aria-label="Chat width"></label>
+    <label id="chart-size-field"><span class="bar"><span>Chart height</span><output></output></span><input class="ui-slider" type="range" aria-label="Chart height"></label>
+    <label id="text-size-field"><span class="bar">Message text<output></output></span><input class="ui-slider" type="range" aria-label="Message text size" min="12" max="20"></label>
+  </div>
+  <button type="button" id="archive"><span>Chat backup</span><span id="app-version"></span></button>
+  <p id="layout-status" role="status" hidden></p>
+  <div class="action-row"><button type="button" data-close class="primary">Done</button><button type="button" id="layout-reset">Reset layout</button></div>
+</div>
+<div hidden id="modal" aria-labelledby="title">
+  <div class="bar"><h2 id="title"></h2><button type="button" id="done" data-close aria-label="Close">×</button></div>
+  <div id="info"></div>
+  <form id="signin" hidden novalidate>
+    <div class="ui-field"><label for="method">Sign in with</label><button type="button" id="method" aria-label="Sign in with"></button></div>
+    <div class="ui-field" id="file-field">
+      <label for="choose-key">decapm key backup</label>
+      <input type="file" id="key-file" accept=".json" hidden>
+      <button type="button" class="ui-file" id="choose-key"><span>Choose backup file</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button>
+    </div>
+    <div class="ui-field" id="move-source" hidden>
+      <label for="move-choose">Encrypted transfer file</label>
+      <input type="file" id="move-file" accept=".abmove" hidden disabled>
+      <button type="button" class="ui-file" id="move-choose"><span>Choose .abmove file</span></button>
+    </div>
+    <label class="ui-field" id="transfer-field" hidden>Transfer passphrase<input id="transfer-password" type="password" required disabled minlength="12" maxlength="256" autocomplete="off"></label>
+    <label class="ui-field" id="password-field">Passphrase<input id="password" type="password" required minlength="12" maxlength="256" autocomplete="current-password"></label>
+    <label class="ui-field" id="confirm-field">Repeat passphrase<input id="confirm" type="password" required autocomplete="new-password"></label>
+    <div class="ui-field" id="recovery-source" hidden>
+      <label for="recovery-choose">Encrypted history file</label>
+      <input type="file" id="recovery-file" accept=".abchat" hidden disabled>
+      <button type="button" class="ui-file" id="recovery-choose"><span>Choose .abchat file</span></button>
+    </div>
+    <label class="ui-field" id="recovery-field" hidden>Backup passphrase<input id="recovery-password" type="password" required disabled minlength="12" maxlength="256" autocomplete="off"></label>
+    <button class="primary" type="submit" id="submit-login"></button>
+  </form>
+  <form id="history-form" class="dialog-form" hidden novalidate>
+    <div class="ui-field" id="history-format-field" hidden>
+      <label for="history-format">Export format</label>
+      <button type="button" id="history-format" aria-label="Export format"></button>
+    </div>
+    <div id="history-source" class="ui-field">
+      <label for="history-choose">Encrypted history file</label>
+      <input type="file" id="history-file" accept=".abchat" hidden>
+      <button type="button" class="ui-file" id="history-choose"><span>Choose .abchat file</span></button>
+    </div>
+    <label class="ui-field">Backup passphrase<input id="history-password" type="password" required minlength="12" maxlength="256" autocomplete="off"></label>
+    <label class="ui-field">Repeat passphrase<input id="history-repeat" type="password" required maxlength="256" autocomplete="new-password"></label>
+    <button class="primary" type="submit" id="history-submit"></button>
+  </form>
+  <div class="actions action-row" id="choices"></div>
+  <p id="error" role="alert" hidden></p>
+</div>
+<script type="module" src="./room.js"></script>
+</body>
+</html>

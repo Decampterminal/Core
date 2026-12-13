@@ -1,0 +1,10 @@
+@media(max-width:365px) {
+  #credits {display:none}
+}
+@container chat (max-width:302px) {
+  .bar:has(#credits:not([hidden])) .room-title span {display:none}
+}
+@container chat (max-width:335px) {
+  #room .room-title:has(+.actions #credits:not([hidden]))>span {display:none}
+  #room .actions:has(#credits:not([hidden])) button:not(#pop-chat) {padding-inline:6px;font-size:11px}
+}

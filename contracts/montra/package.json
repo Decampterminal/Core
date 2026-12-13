@@ -1,0 +1,13 @@
+{
+  "name": "montra-launch-check",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test.mjs",
+    "simulate": "node simulate.mjs"
+  },
+  "devDependencies": {
+    "ethers": "6.17.0",
+    "solc": "0.8.30"
+  }
+}

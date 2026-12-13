@@ -1,0 +1,12 @@
+{
+  "format": "afterbell.widget/v1",
+  "id": "example.solana-watchlist",
+  "version": "1.0.0",
+  "name": "Watchlist",
+  "blocks": [
+    { "type": "quote", "symbol": "JUP" },
+    { "type": "quote", "symbol": "BONK" },
+    { "type": "quote", "symbol": "PYTH" },
+    { "type": "text", "text": "Prices and volume are denominated in USDC." }
+  ]
+}

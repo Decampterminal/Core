@@ -1,0 +1,11 @@
+{
+  "format": "afterbell.widget/v1",
+  "id": "example.world-clock",
+  "version": "1.0.0",
+  "name": "World clock",
+  "blocks": [
+    { "type": "clock", "zone": "Asia/Seoul", "label": "Seoul" },
+    { "type": "clock", "zone": "Europe/London", "label": "London" },
+    { "type": "clock", "zone": "America/New_York", "label": "New York" }
+  ]
+}

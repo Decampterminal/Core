@@ -1,0 +1,6 @@
+[package]
+name = "afterbell"
+edition = "2024"
+
+[addresses]
+afterbell = "0x0"

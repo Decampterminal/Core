@@ -1,0 +1,8 @@
+{
+  "origin": "https://afterbell.market",
+  "cluster": "mainnet-beta",
+  "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+  "primary": "mainnet.helius-rpc.com",
+  "fallback": "solana-rpc.publicnode.com",
+  "publicSocket": "api.mainnet-beta.solana.com"
+}

@@ -1,0 +1,20 @@
+{
+  "name": "afterbell-distribution",
+  "private": true,
+  "version": "0.6.6",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "sign": "node build.mjs --signed",
+    "test": "node --test icons.test.mjs policy.test.mjs series.test.mjs layout.test.mjs connection.test.mjs signing.test.mjs device-install.test.mjs"
+  },
+  "devDependencies": {
+    "@electron/asar": "4.3.4",
+    "@electron/osx-sign": "2.7.2",
+    "@electron/packager": "20.3.1",
+    "plist": "3.1.1"
+  }
+}

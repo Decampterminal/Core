@@ -1,0 +1,14 @@
+@font-face {
+  font-family: Roboto;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./roboto-latin.woff2") format("woff2");
+}
+:root {
+  --font: Roboto, system-ui, sans-serif;
+  --gain: #55dcb3;
+  --loss: #ff817d;
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+}
