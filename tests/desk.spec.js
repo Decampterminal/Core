@@ -94,6 +94,30 @@ test("a named layout restores its split after switching presets and restarting",
   expect(await clockArea.boundingBox()).toEqual(original);
 });
 
+test("a saved empty area accepts another copy of an open chart without moving the original",async({page})=>{
+  await preset(page,"single");
+  await page.locator('[data-desk="right"]').click();
+  await page.getByRole("menuitem",{name:"Empty area",exact:true}).click();
+  const empty=page.locator("main>.empty-area");
+  const original=await page.locator(area(btc)).boundingBox(),reserved=await empty.boundingBox();
+  await page.locator("#desk-layouts").click();
+  await page.locator("#layout-name").fill("Room for comparison");
+  await page.locator("#save-layout button").click();
+  await preset(page,"single");
+  await page.reload();
+  await page.locator("#desk-layouts").click();
+  await page.locator('[data-layout="saved"]').filter({hasText:"Room for comparison"}).click();
+  expect(await empty.boundingBox()).toEqual(reserved);
+  await empty.getByRole("button",{name:"Choose widget"}).click();
+  await page.locator("#desk-catalog").click();
+  const entry=page.locator('[data-chart="'+btc+'"]');
+  await expect(entry.locator(".library-source small")).toHaveText("Copy");
+  await entry.click();
+  await expect(panes(page)).toHaveCount(2);
+  expect(await page.locator(area(btc)).boundingBox()).toEqual(original);
+  expect(await page.locator(area(btc+"~2")).boundingBox()).toEqual(reserved);
+});
+
 test("duplicated charts keep separate periods across reloads",async({page})=>{
   await preset(page,"single");
   await areaAction(page,btc,"Duplicate area");

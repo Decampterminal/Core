@@ -2,8 +2,10 @@ import {createModal,createSelect,createSplitter,createToast,hasModal,setSlider,m
 import {settingsControl} from "../frontend/connection-control.js";
 import {areaMenu} from "./area-menu.js";
 import {deskBar} from "./desk-bar.js";
-import {areaSource,arrange,fitsLayout,initialTree,marketDesk,leaves,nextArea,placeArea,presets as layouts,readTree,removeArea,repeatable,split} from "./area-tree.js";
-import {seriesViews} from "./series.js";
+import {areaSource,arrange,fitsLayout,initialTree,isEmptyArea,marketDesk,leaves,nextArea,placeArea,presets as layouts,readTree,removeArea,repeatable,split} from "./area-tree.js";
+import {pumpArea,pumpTitle,pumpLaunches} from "./pump-launches.js";
+import {pumpChart} from "./pump-chart.js";
+import {trendingAreas,trendingWidgets} from "./trending.js";
 import {lookup,tagFor} from "./chart-catalog.js";
 import {icon} from "./series-library.js";
 import {chatWindow} from "./chat-window.js";
@@ -12,7 +14,7 @@ import {enableDocking} from "./docking.js";
 const $=id=>document.getElementById(id);
 const key="afterbell-areas-v1";
 const modes=["desktop","portrait","landscape"];
-const titles=new Map([["quote","Chart"],["market","Markets"],["room","Chat"],["trades","Trades"],["widgets","Widget library"]]);
+const titles=new Map([["quote","Chart"],["market","Markets"],["room","Chat"],["trades","Trades"],["widgets","Widget library"],["empty","Empty area"]]);
 const initialDesk=mode=>mode==="desktop" && innerWidth>=1120?marketDesk(mode):initialTree(mode);
 const instrument=id=>lookup(areaSource(id));
 const quick=["series:BTC","series:FNG","series:ETH"];
@@ -39,6 +41,18 @@ function defaults() {
 function position(el,{x,y,w,h}) {
   Object.assign(el.style,{left:x+"px",top:y+"px",width:w+"px",height:h+"px"});
 }
+function widgetMinimum(pane) {
+  const style=getComputedStyle(pane),header=pane.firstElementChild;
+  const bar=getComputedStyle(header),title=getComputedStyle(header.firstElementChild);
+  const actions=header.querySelector(".widget-controls");
+  // The heading stays draggable and the buttons stay reachable. Widget
+  // contents wrap or scroll inside the space given to them by the dividers.
+  return {
+    w:Math.ceil(parseFloat(style.paddingLeft)+parseFloat(style.paddingRight)+parseFloat(title.fontSize)+
+      (actions?actions.offsetWidth+parseFloat(bar.columnGap):0)),
+    h:Math.ceil(parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+parseFloat(bar.minHeight))
+  };
+}
 function branch(tree,a,b) {
   if(typeof tree==="string") return;
   const left=leaves(tree.a);
@@ -46,10 +60,9 @@ function branch(tree,a,b) {
   return branch(left.includes(a)?tree.a:tree.b,a,b);
 }
 
-export function installLayout({widgets,trades,settings,charts},onVisible) {
+export function installLayout({widgets,trades,settings,charts,series},onVisible) {
   const main=document.querySelector("main"),room=$("room"),feed=$("feed");
   const dialog=createModal($("layout-dialog"));
-  const series=seriesViews();
   const prefs=defaults(),history=new Map();
   const panes=new Map([["quote",$("quote")],["market",$("market")],["room",room]]);
   const marker=document.createElement("div");
@@ -63,6 +76,9 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
   main.append(marker);
   document.body.append(toast);
   const notify=createToast(toast);
+  const openTokenChart=pumpChart();
+  const dockLaunches=pumpLaunches(notify,openTokenChart);
+  const dockTrending=trendingWidgets(notify,openTokenChart);
   let mode,page,focused,geometry,available,rendered,dragStart,active;
   const chat=chatWindow({notify,change(){
     focused=null;
@@ -74,6 +90,8 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
     if(which!=="desktop") result.delete("room");
     for(const id of quick) result.set(id,lookup(id).symbol);
     for(const [id,{manifest}] of widgets.catalog()) result.set(id,manifest.name);
+    result.set(pumpArea,pumpTitle);
+    for(const [id,name] of trendingAreas) result.set(id,name);
     for(const [id,name] of charts.catalog) result.set(id,name);
     readTree(source,{has:id=>{
       const base=areaSource(id),item=lookup(base);
@@ -144,8 +162,9 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
     reveal(id);
   }
   function undo() {
-    const old=history.get(mode)?.pop();
+    const old=dragStart??history.get(mode)?.pop();
     if(!old) return;
+    dragStart=null;
     prefs[mode]=old;
     clean();
     focused=null;
@@ -160,6 +179,7 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
     if(!el || el.hidden) return;
     el.scrollIntoView({block:"nearest",inline:"nearest"});
     if(id==="room") el.querySelector("#composer input").focus({preventScroll:true});
+    else if(isEmptyArea(id)) el.querySelector("button").focus({preventScroll:true});
     else el.focus({preventScroll:true});
   }
   function maximize(id) {
@@ -172,14 +192,31 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
     const box=geometry.panes.get(id);
     return box && box.w>box.h*1.25?"right":"bottom";
   }
-  function addWidget(id,edge=preferredSide(id),ratio) {
+  function addWidget(id,edge=isEmptyArea(id)?null:preferredSide(id),ratio) {
     desk.showWidgets({id,edge,ratio,ids:leaves(shownTree()),catalog:available});
+  }
+  function splitCorner(id,edge,offset) {
+    if(offset===undefined) {
+      const [vertical,horizontal]=edge.split("-");
+      return {edge:mode!=="portrait" && preferredSide(id)==="right"?horizontal:vertical};
+    }
+    // The pointer tracks the divider's center. Preview the usable space on
+    // the chosen side, respecting both panes' controls even on small desks.
+    const {panes,gutter,minimum}=geometry,rect=panes.get(id);
+    const dim=edge==="left" || edge==="right"?"w":"h";
+    const before=edge==="left" || edge==="top";
+    const first=minimum(before?"empty":id)[dim],second=minimum(before?id:"empty")[dim];
+    const size=Math.max(first+second,rect[dim]-gutter);
+    const at=Math.max(first,Math.min(size-second,Math.round(offset-gutter/2)));
+    const extent=before?at:size-at;
+    preview(id,edge,before?extent/rect[dim]:1-extent/rect[dim]);
+    return {edge,ratio:at/size};
   }
   function insert(id,other,edge,ratio) {
     const ids=leaves(shownTree());
     if(!ids.includes(id)) id=active;
     if(!id || !ids.includes(id)) return;
-    if(edge && repeatable(other)) {
+    if((edge || isEmptyArea(id)) && repeatable(other)) {
       const source=areaSource(other),from=areaSource(id)===source?id:ids.find(key=>areaSource(key)===source);
       other=nextArea(baseTree(),source);
       if(from && instrument(from)) series.copyPreferences(from,other);
@@ -220,6 +257,7 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
       return;
     }
     if(!ids.includes(target)) target=ids.find(instrument)??ids.find(id=>id==="quote")??ids[0];
+    if(isEmptyArea(target) && !edge) return insert(target,item.id,null);
     if(!direct && ["market","room","trades","widgets"].includes(target) && !edge)
       edge=mode==="portrait"?"top":"left";
     if(areaSource(target)===item.id) {
@@ -326,13 +364,14 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
   }
   const desk=deskBar({command,restore,validTree,insert,charts:(id,edge,ratio)=>browse(id,{edge,ratio}),
     install:(id,edge,ratio)=>widgets.addToDesk(key=>insert(id,key,edge,ratio))});
-  widgets.onNeedArea(key=>insert(active,key,preferredSide(active)));
+  widgets.onNeedArea(key=>insert(active,key,isEmptyArea(active)?null:preferredSide(active)));
   $("desk-new").onclick=()=>{dialog.close();addWidget(active);};
   $("desk-rpc").onclick=()=>{dialog.close();settings();};
   function openDialog(id,general=false) {
     if(chat.detached && room.ownerDocument.hasFocus()) window.focus();
     select(id);
     $("layout-title").textContent=general?"Settings":"Layout";
+    render();
     dialog.present();
   }
   for(const button of document.querySelectorAll(".layout-button")) {
@@ -459,8 +498,13 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
   function controls(bars,text) {
     const nearest=id=>bars.findLast(bar=>bar.node.a===id || bar.node.b===id);
     const chatBar=nearest("room"),chartBar=nearest("quote");
+    const empty=isEmptyArea(active);
+    const widgetBar=vertical=>(empty || active?.startsWith("widget:")) && bars.findLast(bar=>
+      bar.vertical===vertical && leaves(bar.node).includes(active));
     slider("chat",chatBar,"room","Chat");
     slider("chart",chartBar===chatBar?null:chartBar,"quote","Chart");
+    slider("widget-width",widgetBar(true),active,empty?"Area":"Widget");
+    slider("widget-height",widgetBar(false),active,empty?"Area":"Widget");
     setSlider(textInput,text,12,20);
     $("text-size-field").querySelector("output").textContent=text+" px";
     $("edit-areas").hidden=page==="chat";
@@ -471,13 +515,18 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
       presets.setOptions([["","Layouts"],...(mode==="desktop"?layouts:[["bitcoin","BTC and sentiment"],["solana","Solana"]])],"");
     }
     $("layout-guide").textContent=page==="chat"?"Open Markets to arrange chart and widget areas.":
-      mode==="desktop"?"Right-click an edge to split or close an area. Drag a heading to move it. Double-click to maximize.":
-        "Choose Edit areas to split your market page. Drag a divider to resize.";
+      mode==="desktop"?"Click a corner or drag it inward to split an area. Choose a widget in the empty space when ready. Right-click an edge for area options.":
+        "Tap a corner to create an empty area. Drag a divider to resize, then choose a widget.";
   }
 
   function makePane(id,title) {
     const el=document.createElement("section");
-    if(instrument(id)) {
+    if(isEmptyArea(id)) {
+      el.className="empty-area";
+      el.id="empty-area";
+      el.innerHTML='<button type="button" aria-label="Choose widget" aria-haspopup="dialog">'+icon("plus")+'<span>Choose widget</span></button>';
+      el.querySelector("button").onclick=()=>addWidget(id);
+    } else if(instrument(id)) {
       el.className="series-panel";
       el.id="area-"+id.replaceAll(":","-");
     } else if(id.startsWith("chart:")) {
@@ -485,7 +534,9 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
       el.id="area-chart-"+id.slice(6);
     } else if(id.startsWith("widget:")) {
       el.className="widget-card standalone";
-      el.id="area-widget-"+id.slice(7);
+      const source=areaSource(id);
+      el.id=source===pumpArea?"area-pump-launches":trendingAreas.has(source)?
+        "area-"+source.slice(7).replace(":","-"):"area-widget-"+id.slice(7);
     } else {
       el.id=id+"-area";
       el.className="aux-area";
@@ -500,10 +551,13 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
     return el;
   }
   function display(ids,visible) {
-    const panels=new Map(),pairs=new Map(),instruments=new Map();
+    const panels=new Map(),pairs=new Map(),instruments=new Map(),launches=new Set();
+    const rankings=new Map();
     for(const id of ids) {
       if(!panes.has(id)) panes.set(id,makePane(id,available.get(id)));
-      if(id.startsWith("widget:")) panels.set(id,panes.get(id));
+      if(areaSource(id)===pumpArea) launches.add(panes.get(id));
+      else if(trendingAreas.has(areaSource(id))) rankings.set(panes.get(id),id);
+      else if(id.startsWith("widget:")) panels.set(id,panes.get(id));
       if(id.startsWith("chart:")) pairs.set(id,panes.get(id));
       if(instrument(id) && visible.has(id)) instruments.set(id,panes.get(id));
     }
@@ -517,7 +571,7 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
     charts.dock(pairs);
     for(const [id,el] of panes) {
       if(id==="room" && chat.detached) continue;
-      if(id.includes(":") && !ids.has(id)) {el.remove();panes.delete(id);continue;}
+      if((id.includes(":") || isEmptyArea(id)) && !ids.has(id)) {el.remove();panes.delete(id);continue;}
       el.dataset.area=id;
       el.hidden=!visible.has(id);
       el.tabIndex=-1;
@@ -528,6 +582,8 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
     trades.dock(tradesHost);
     if(!widgetHost && $("widget-switch").hidden && $("market").classList.contains("show-trades")) $("trades-toggle").click();
     widgets.dock(widgetHost,panels);
+    dockLaunches(launches);
+    dockTrending(rankings);
     main.classList.toggle("no-chat",mode==="desktop" && !visible.has("room"));
     $("nav-layout").hidden=page!=="markets" || visible.has("market");
   }
@@ -551,9 +607,6 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
       }
     }
     $("desk-bar").hidden=mode!=="desktop";
-    const title=room.querySelector("#peer-button strong");
-    const heading=mode==="desktop" && !chat.detached?"Chat":"decapm";
-    if(title.textContent!==heading) title.textContent=heading;
     available=catalog();
     const text=prefs[mode].text??px("text-default");
     main.style.setProperty("--chat-text",text+"px");
@@ -569,15 +622,18 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
     }
     const width=main.clientWidth,height=main.clientHeight,side=mode==="landscape";
     const gutter=px("gutter");
+    const emptySize={w:px("ui-touch")+2*px("pane-x"),h:px("ui-touch")+2*px("pane-y")};
     const mobile=mode!=="desktop";
     const minimum=id=>{
+      if(isEmptyArea(id)) return emptySize;
+      if(id.startsWith("widget:")) return widgetMinimum(panes.get(id));
       if(instrument(id)) return {w:mobile?Math.min(width,288):300,h:id.startsWith("tv:")?320:216};
       if(id.startsWith("chart:")) return {w:mobile?Math.min(width,292):308,h:230};
       const size={
         quote:[mobile?Math.min(width,side?250:284):300,mobile?(side?245:px("chart-min")):282],
         room:[mobile?width:308,mobile?height:322],market:[Math.min(width,258),side?157:178],
         trades:[Math.min(width,242),155],widgets:[Math.min(width,244),150]
-      }[id]??[206,128];
+      }[id];
       return {w:size[0],h:size[1]};
     };
     function automatic(node,size) {
@@ -588,7 +644,7 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
       if(node.a==="quote" && node.b==="market") return side?Math.min(size*1.2/2.2,size-266):size-px("list-default");
       return size/2;
     }
-    geometry=arrange(layout,{w:width,h:height},gutter,minimum,automatic);
+    geometry={...arrange(layout,{w:width,h:height},gutter,minimum,automatic),gutter,minimum};
     if(!geometry.panes.has(active)) active=geometry.panes.keys().next().value;
     syncBar();
     for(const [id,rect] of geometry.panes) position(panes.get(id),rect);
@@ -615,7 +671,8 @@ export function installLayout({widgets,trades,settings,charts},onVisible) {
     if(!panes.get("quote").hidden) panes.get("quote").scrollIntoView({block:"nearest",inline:"nearest"});
   });
   enableDocking({main,options,menu,action,chat,preview,geometry:()=>geometry,
-    canDrag:()=>!focused && page!=="chat",maximize,undo,openDialog,
+    canDrag:()=>!focused && page!=="chat",splitCorner,maximize,undo,openDialog,
+    canUndo:target=>page!=="chat" && (!hasModal() || $("layout-dialog").contains(target)),
     restore:()=>{if(focused) maximize(focused);}});
   new ResizeObserver(render).observe(main);
   window.addEventListener("resize",render);

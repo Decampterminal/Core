@@ -17,8 +17,9 @@ const connectionCss = await text("frontend/connection-control.css")+await text("
 const workspaceCss = await text("previews/workspace.css")+await text("previews/series.css");
 const licenses=await Promise.all([...chartLicenses,"node_modules/sql.js/LICENSE","frontend/tickers/README.md","frontend/fonts/OFL.txt", "node_modules/bs58/LICENSE", "node_modules/base-x/LICENSE.md", "node_modules/@wallet-standard/app/LICENSE","node_modules/@noble/ed25519/LICENSE","node_modules/@noble/curves/LICENSE","node_modules/@noble/hashes/LICENSE"].map(text));
 const version=JSON.parse(await text("desktop/package.json")).version;
-for (const file of ["favicon-48.png","favicon.ico"]) await copyFile("desktop/assets/"+file,"frontend/"+file);
-const mark="data:image/png;base64,"+(await readFile("desktop/assets/favicon-48.png")).toString("base64");
+for (const file of ["nav-mark.svg","favicon-48.png","favicon.ico"]) await copyFile("desktop/assets/"+file,"frontend/"+file);
+const mark="data:image/svg+xml;base64,"+(await readFile("desktop/assets/nav-mark.svg")).toString("base64");
+const favicon="data:image/png;base64,"+(await readFile("desktop/assets/favicon-48.png")).toString("base64");
 async function room(desktop) {
 const {outputFiles,metafile} = await build({entryPoints:["previews/room.js"],bundle:true,write:false,format:"iife",metafile:true,
   define:{__DESKTOP__:String(desktop),__ROOM_PREVIEW__:String(!desktop)},
@@ -30,7 +31,8 @@ for (const file of ["jup.png","pyth.png","bonk.jpg"]) {
   script = script.replaceAll("./tickers/"+file, "data:image/"+type+";base64,"+data);
 }
 const page=(await text("previews/one-room.html"))
-  .replaceAll("../desktop/assets/favicon-48.png",mark)
+  .replaceAll("../desktop/assets/nav-mark.svg",mark)
+  .replaceAll("../desktop/assets/favicon-48.png",favicon)
   .replace('<span>Chat backup</span><span id="app-version"></span>',desktop
     ?`<span>Chat backup</span><span id="app-version">decapm ${version}  ↗</span>`
     :'<span>Backup preview</span><span id="count"></span>')

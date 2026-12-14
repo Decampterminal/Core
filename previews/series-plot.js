@@ -10,7 +10,8 @@ export function createSeriesPlot(canvas,meta,period,prefs,reading) {
   const chart=createChart(canvas,{layout,grid,
     rightPriceScale:{borderVisible:false,scaleMargins:{top:.09,bottom:volume?.25:.1}},
     timeScale:{timeVisible:market && durations[period]<86400,secondsVisible:false,borderVisible:false,
-      fixLeftEdge:true,fixRightEdge:true,lockVisibleTimeRangeOnResize:true,minBarSpacing:.45},
+      fixLeftEdge:!prefs.maxBarSpacing,fixRightEdge:true,lockVisibleTimeRangeOnResize:true,
+      minBarSpacing:.45,maxBarSpacing:prefs.maxBarSpacing??0},
     handleScroll:{vertTouchDrag:false},handleScale:{mouseWheel:true,pinch:true}});
   const format={type:"price",precision:meta.precision,minMove:10**-meta.precision};
   const series=candles?chart.addSeries(CandlestickSeries,{priceFormat:format,upColor:gain,downColor:loss,

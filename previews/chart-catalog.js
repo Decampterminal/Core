@@ -106,6 +106,7 @@ const pools=new Map(tokens.map(({sym,name})=>{
   return [id,add({id,sym,symbol:sym+" / USDC",name,provider:"Orca",group:"Crypto",kind:"pool",tags:"Solana"})];
 }));
 export const libraryChart=id=>pools.get(id)??lookup(id);
+export const widgetMarket=c=>c?.kind==="pool" || (c?.kind==="candles" && c.group==="Crypto");
 export const library=[...catalog.values(),...pools.values()];
 export function lookup(id) {
   if(catalog.has(id)) return catalog.get(id);

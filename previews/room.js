@@ -4,7 +4,7 @@ import {installLayout} from "./layout.js";
 import {roomQuery as $} from "./chat-window.js";
 import {createActionPicker, createModal, createSelect, confirmAction, filePicker, message, validate, tickerImage} from "../frontend/ui.js";
 import {examples,installDemo} from "./room-demo.js";
-import {signIn,savedProfile,wallets,short,Conflict,RecoveryAvailable,BackupRequired,canDelete} from "../chat-core/index.js";
+import {signIn,savedProfile,importPrivateKey,wallets,short,Conflict,RecoveryAvailable,BackupRequired,canDelete} from "../chat-core/index.js";
 import {maxBackup} from "../chat-core/backup.js";
 import {installPeerUI} from "./peer-ui.js";
 import {installGlobalChat} from "./global-chat.js";
@@ -152,12 +152,19 @@ document.fonts.ready.then(showLatest);
 $('#feed').addEventListener('scroll',event=>event.target.classList.toggle('scrolled',event.target.scrollTop>0));
 refresh();updatePage();renderFeed();
 
-let attempt=0;
+let attempt=0,pendingPrivateKey;
+function clearPrivateKey() {
+  pendingPrivateKey=undefined;
+  const field=$('#private-key');
+  field.value='';
+  field.required=true;
+}
 const updateHistoryFile=filePicker($('#history-file'),$('#history-choose'));
 const updateRecoveryFile=filePicker($('#recovery-file'),$('#recovery-choose'));
 const modal=createModal($('#modal'), {onClose(){
   attempt++;
   $('#signin').reset();
+  clearPrivateKey();
   $('#history-form').reset();
   $('#history-form').onsubmit=null;
   updateHistoryFile();
@@ -280,6 +287,7 @@ async function login() {
   providers=wallets();
   show('Sign in','');
   const options=[['create','Create a chat key'],['import','Import a key backup'],['move','Move from another device']];
+  if (native) options.splice(1,0,['private-key','Import a Solana private key']);
   if (saved) options.unshift(['unlock','Unlock '+short(saved.address)]);
   providers.forEach((w,i)=>options.push([String(i),'Connect '+w.name]));
   if (!providers.length && !__DESKTOP__)options.push(['missing','Connect Solana wallet']);
@@ -290,33 +298,38 @@ async function login() {
 
 $('#method').onchange=()=>{
   repair=false;
+  clearPrivateKey();
   $('#title').textContent='Sign in';
   recoveryFields(false);
   $('#signin').querySelectorAll('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));
   const mode=$('#method').value;
   const moving=mode==='move';
-  const local=['create','unlock','import','move'].includes(mode);
+  const importingPrivateKey=native && mode==='private-key';
+  const newPassphrase=mode==='create' || importingPrivateKey;
+  const local=importingPrivateKey || ['create','unlock','import','move'].includes(mode);
   const field=(selector,visible)=>{
     const el=$(selector);
     el.hidden=!visible;
     el.querySelector('input').disabled=!visible;
   };
   field('#password-field',local);
-  field('#confirm-field',mode==='create');
+  field('#confirm-field',newPassphrase);
   field('#file-field',mode==='import');
+  field('#private-key-options',importingPrivateKey);
   field('#move-source',moving);
   field('#transfer-field',moving);
   $('#password-field').firstChild.textContent=moving?'Original chat key passphrase':'Passphrase';
   for (const input of $('#signin').querySelectorAll('input')) input.value='';
   updateMoveFile();
   updateFile();
-  $('#password').autocomplete=mode==='create'?'new-password':'current-password';
+  $('#password').autocomplete=newPassphrase?'new-password':'current-password';
   $('#submit-login').hidden=mode==='missing';
-  $('#submit-login').textContent=({create:'Create chat key',unlock:'Unlock',import:'Import key',move:'Review transfer'})[mode]||'Connect and sign';
+  $('#submit-login').textContent=({create:'Create chat key',unlock:'Unlock',import:'Import key','private-key':'Import private key',move:'Review transfer'})[mode]||'Connect and sign';
   $('#info p').textContent=({
     create:'Create a local chat key with at least 12 characters. Save your encrypted key and passphrase separately. There is no password recovery.',
     unlock:'Enter the passphrase for your local chat key.',
     import:'Use an encrypted decapm chat key file. This restores your address only. Never enter a wallet seed phrase.',
+    'private-key':'Paste a 64-byte Solana keypair in Base58 or JSON format. Choose a passphrase to encrypt it on this device.',
     move:'Choose the .abmove file from your old device. Both passphrases stay on this device. Review the address before importing.',
     missing:'No compatible Solana wallet detected. Open this page on localhost or HTTPS in a wallet-enabled browser, or create a local chat key.'
   })[mode]||'Sign a one-time chat login message with your Solana wallet. No transfer or network fee.';
@@ -357,6 +370,24 @@ $('#signin').onsubmit=async e=>{
       if(!file || file.size>4096)return message($('#error'),'Choose an encrypted decapm key file.');
       imported=JSON.parse(await file.text());
       if(saved && saved.address!==imported.address && !(await replaceKey()))return;
+    } else if(mode==='private-key') {
+      if (!native) return;
+      if (password!==$('#confirm').value) return message($('#error'),'Passphrases do not match.');
+      const field=$('#private-key');
+      if (field.value) {
+        const preparation=importPrivateKey(field.value,password);
+        clearPrivateKey();
+        const profile=await preparation;
+        if (!valid()) return;
+        pendingPrivateKey=profile;
+        field.required=false;
+      }
+      imported=pendingPrivateKey;
+      if (!imported) return message($('#error'),'Enter a Solana private key.');
+      if (saved && saved.address!==imported.address && !(await replaceKey())) {
+        clearPrivateKey();
+        return;
+      }
     } else if(mode==='move') {
       const file=$('#move-file').files[0];
       if (!file || file.size>maxBackup) return message($('#error'),'Choose a transfer file up to 32 MiB.');
@@ -368,7 +399,8 @@ $('#signin').onsubmit=async e=>{
       if (!file || file.size>maxBackup) return message($('#error'),'Choose a history file up to 32 MiB.');
       recovery={file,password:$('#recovery-password').value};
     }
-    const active=await signIn({method:mode,password,saved,imported,wallet:providers[Number(mode)],repair,recovery,transfer},{
+    const method=mode==='private-key'?'import':mode;
+    const active=await signIn({method,password,saved,imported,wallet:providers[Number(mode)],repair,recovery,transfer},{
       valid,confirmTransfer,checking:()=>{stage='history';},onLogout:logout,onConnection:peerUI.render,
       onReceived:()=>{
         if (session!==active || globalChat.enabled) return;
@@ -384,7 +416,7 @@ $('#signin').onsubmit=async e=>{
     renderFeed();
     message($('#notice'),mode==='move'?'Chat imported. Send only from this device to avoid conflicting histories.':
       repair || recovery?'History verified and restored on this device.':
-      mode==='create'?'Open your address to back up your chat key.':'');
+      mode==='create' || mode==='private-key'?'Open your address to back up your chat key.':'');
   } catch (error) {
     if (valid() && mode==='move') {
       $('#password').value=$('#transfer-password').value='';
@@ -415,7 +447,9 @@ $('#signin').onsubmit=async e=>{
       if (error.name==='QuotaExceededError') return message($('#error'),'Storage is full. Free space and try again. Original files are unchanged.');
       if (recovery) return message($('#error'),'Cannot verify this backup. Check the passphrase, address and latest history. No records were replaced.');
     }
+    if (valid() && mode==='private-key' && stage==='login') clearPrivateKey();
     if(valid())message($('#error'),error instanceof Conflict?'Local data changed. Reopen sign-in and try again.':stage==='history'?'Cannot verify local history. No changes saved.':
+      mode==='private-key'?'Check the Solana keypair and passphrase.':
       mode==='import'||mode==='unlock'?'Check the key file and passphrase.':
       mode==='create'?'Could not create a key. Use a browser with Ed25519 support.':'Wallet signature was cancelled, expired or invalid.');
   } finally {

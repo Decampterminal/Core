@@ -87,7 +87,7 @@ h1 {
 .desk-layout { display: grid; grid-template-columns: 151px minmax(0, 1fr); }
 .channels { position: relative; display: flex; flex-direction: column; padding: 14px 10px; background: #1b1b1b; }
 .room, .sidebar-footer { display: flex; align-items: center; min-width: 0; gap: 8px; }
-.room-avatar, .profile-avatar { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border: 0; border-radius: 8px; background: #363636; color: #d8d8d8; font-weight: 700; }
+.profile-avatar { display: grid; place-items: center; flex: 0 0 30px; height: 30px; border: 0; border-radius: 8px; background: #363636; color: #d8d8d8; font-weight: 700; }
 .room strong, .sidebar-footer strong { display: block; font-size: .83rem; }
 .room strong { overflow-wrap: anywhere; }
 .room small, .sidebar-footer small { color: var(--muted); display: block; margin-top: 1px; font-size: .69rem; }

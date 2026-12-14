@@ -1,8 +1,9 @@
 import {createModal,confirmAction,message} from "../frontend/ui.js";
-import {maxBytes,githubURL,fetchWidget,decodeWidget} from "./widget-format.js";
+import {maxBytes,maxBlocks,githubURL,fetchWidget,decodeWidget,validateWidget} from "./widget-format.js";
 import {openLibrary,checkInstall,changes} from "./widget-library.js";
-import {createWidgetEditor} from "./widget-editor.js";
+import {createWidgetEditor,nextVersion,pickClock} from "./widget-editor.js";
 import {renderCard} from "./widget-view.js";
+import {widgetTickers} from "./widget-tickers.js";
 import {areaSource} from "./area-tree.js";
 import pulse from "../widget-starter/widget.json";
 import watchlist from "../widget-starter/examples/watchlist.json";
@@ -20,8 +21,9 @@ function download(manifest) {
   setTimeout(()=>URL.revokeObjectURL(link.href),10000);
 }
 
-export function installWidgets(getMarket,settings) {
+export function installWidgets(getMarket,settings,series) {
   const library=openLibrary(),{state}=library;
+  const tickers=widgetTickers(series,getMarket,refresh);
   const notify=text=>message($("message"),text);
   let selected,draft,request,views=[],sample,timer,mode,copyOf,batch,reviewing,rollback;
   let board=null,placed=new Map(),onLibraryChange,insertIntoDesk,onNeedArea;
@@ -32,6 +34,10 @@ export function installWidgets(getMarket,settings) {
   }
   const isPlaced=item=>Boolean(item && placedView(item.manifest.id));
   const modal=createModal($("dialog"),{onClose(){
+    if(mode==="clocks") {
+      $("zones").replaceChildren();
+      $("city").oninput=$("city").onkeydown=null;
+    }
     insertIntoDesk=null;
     request?.abort();
     request=null;
@@ -41,18 +47,19 @@ export function installWidgets(getMarket,settings) {
   }});
 
   function activeViews() {
-    const current=views.filter(({card})=>!card.hidden).map(({view})=>view);
-    for(const entry of placed.values()) current.push(entry.view);
+    const current=views.filter(({card})=>!card.closest("[hidden]")).map(({view})=>view);
+    for(const entry of placed.values()) if(!entry.root.hidden) current.push(entry.view);
     if (sample) current.push(sample);
     return current;
   }
   function refresh() {
     const cache=new Map();
     const get=sym=>{
-      if (!cache.has(sym)) cache.set(sym,getMarket(sym));
+      if (!cache.has(sym)) cache.set(sym,tickers.get(sym));
       return cache.get(sym);
     };
     for (const view of activeViews()) for (const update of view.markets) update(get);
+    tickers.releaseUnused(cache);
   }
   function schedule() {
     clearInterval(timer);
@@ -105,7 +112,7 @@ export function installWidgets(getMarket,settings) {
       const view=renderCard(card,item.manifest,()=>{
         const current=state.items.find(row=>row.manifest.id===item.manifest.id);
         if(current) manage(current);
-      },settings);
+      },settings,clockAction(item.manifest,item),tickers.bind("widget:"+item.manifest.id,item.manifest));
       return {card,view};
     }):[];
     emptyBoard();
@@ -130,7 +137,8 @@ export function installWidgets(getMarket,settings) {
     $("title").textContent=title;
     $("import").hidden=mode!=="add";
     $("updates").hidden=mode!=="updates";
-    $("review").hidden=mode==="add" || mode==="updates";
+    $("clocks").hidden=mode!=="clocks";
+    $("review").hidden=mode==="add" || mode==="updates" || mode==="clocks";
     $("editor").hidden=mode!=="edit";
     $("manage").hidden=mode!=="manage";
     $("permissions").hidden=mode!=="review";
@@ -154,6 +162,38 @@ export function installWidgets(getMarket,settings) {
     if(modal.open) return;
     insertIntoDesk=callback;
     add();
+  }
+
+  // Keep the bundled clock read-only until a city is chosen. Its first
+  // customization becomes a local version, just like an edited starter.
+  function clockAction(manifest,installed) {
+    if(manifest.id!==clocks.id || installed?.source || manifest.blocks.length>=maxBlocks ||
+        !manifest.blocks.every(block=>block.type==="clock")) return;
+    return event=>{
+      const origin=event.currentTarget.closest(".widget-card");
+      const item=state.items.find(row=>row.manifest===manifest);
+      screen("clocks","Add clock");
+      pickClock(manifest.blocks,block=>{
+        let next;
+        try {
+          next=validateWidget({...manifest,version:nextVersion(manifest.version),blocks:[...manifest.blocks,block]});
+          checkInstall(state.items,next,null,item,{creating:!item});
+        } catch(error) {return notify(error.message);}
+        const items=state.items.slice();
+        const updated={...item,manifest:next,source:null,previous:manifest};
+        if(item) items[items.indexOf(item)]=updated;
+        else items.push(updated);
+        if(!save(items,state.visible)) return;
+        modal.close();
+        drawBoard();
+        // The library refresh rebuilds standalone cards in a microtask.
+        queueMicrotask(()=>{
+          const card=origin.isConnected?origin:$("grid").children[items.indexOf(updated)];
+          card?.querySelector(".widget-controls button:last-child")?.focus({preventScroll:true});
+          card?.lastElementChild?.scrollIntoView({block:"nearest",inline:"nearest"});
+        });
+      });
+    };
   }
 
   function preview() {
@@ -231,6 +271,7 @@ export function installWidgets(getMarket,settings) {
     const items=state.items.slice(),i=items.indexOf(selected);
     items.splice(i,1);
     if (!save(items,state.visible && items.length>0,"widget:"+selected.manifest.id)) return;
+    tickers.forget("widget:"+selected.manifest.id);
     modal.close();
     openBoard(items[i]??items.at(-1));
   };
@@ -472,7 +513,7 @@ export function installWidgets(getMarket,settings) {
       let entry=placed.get(key);
       if(entry?.root!==root || entry.manifest!==manifest || entry.item!==item) {
         const manageWidget=item?()=>manage(item):undefined;
-        entry={root,manifest,item,view:renderCard(root,manifest,manageWidget,settings)};
+        entry={root,manifest,item,view:renderCard(root,manifest,manageWidget,settings,clockAction(manifest,item),tickers.bind(key,manifest))};
         changed=true;
       }
       next.set(key,entry);
@@ -486,11 +527,14 @@ export function installWidgets(getMarket,settings) {
       else $("switch").before($("check-all"),$("add"));
       (board||document.getElementById("market")).append($("storage"),$("grid"));
       drawBoard();
-    } else if(changed) {
-      for(const card of $("grid").querySelectorAll("[data-widget-id]")) {
-        card.hidden=Boolean(placedView(card.dataset.widgetId));
+    } else {
+      if(changed) {
+        for(const card of $("grid").querySelectorAll("[data-widget-id]")) {
+          card.hidden=Boolean(placedView(card.dataset.widgetId));
+        }
+        emptyBoard();
       }
-      emptyBoard();
+      // Maximizing a neighboring pane can hide an unchanged widget.
       refresh();
       schedule();
     }

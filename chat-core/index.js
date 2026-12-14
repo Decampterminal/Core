@@ -8,7 +8,7 @@ import {roomPeers} from "./peers.js";
 import {publicSigner} from "./public-events.js";
 
 export {initial,canDelete} from "./events.js";
-export {short,wallets} from "./identity.js";
+export {importPrivateKey,short,wallets} from "./identity.js";
 export {RecoveryAvailable,BackupRequired,Conflict} from "./journal.js";
 export const savedProfile=()=>read("profile");
 

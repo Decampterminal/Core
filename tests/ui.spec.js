@@ -224,6 +224,9 @@ test("room layout keeps navigation below mobile content and both panels open on 
     await page.setViewportSize({width,height:900});
     await expect(nav).toBeHidden();
     await expect(page.locator("#desk-bar")).toBeInViewport({ratio:1});
+    await expectActionRow(page.locator("#desk-bar .desk-start"),"layout and widgets",2,44);
+    await expect(page.locator('#desk-bar [data-desk="widget"]')).toBeVisible();
+    await expect(page.locator('#desk-bar [data-desk="charts"]')).toHaveCount(0);
     for(const id of ["chart","market","composer","login"])await expect(page.locator("#"+id)).toBeVisible();
     await expectNoPageOverflow(page);
   }

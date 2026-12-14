@@ -35,15 +35,45 @@ async function wrappingKey(password,salt) {
   );
 }
 const params = (address,iv) => ({name:"AES-GCM",iv,additionalData:bytes(format+"|"+address)});
+const base64url = raw => btoa(String.fromCharCode(...raw)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+
+async function wrapProfile(key,address,password) {
+  const salt = random(16), iv = random(12);
+  const wrapped = await crypto.subtle.wrapKey("pkcs8",key,
+    await wrappingKey(password,salt),params(address,iv));
+  return {format,address,salt:encode(salt),iv:encode(iv),wrapped:encode(wrapped)};
+}
 
 export async function createProfile(password) {
   if (password.length < 12) throw Error("Use at least 12 characters.");
   const pair = await crypto.subtle.generateKey("Ed25519",true,["sign","verify"]);
   const address = encode(await crypto.subtle.exportKey("raw",pair.publicKey));
-  const salt = random(16), iv = random(12);
-  const wrapped = await crypto.subtle.wrapKey("pkcs8",pair.privateKey,
-    await wrappingKey(password,salt),params(address,iv));
-  return unlock({format,address,salt:encode(salt),iv:encode(iv),wrapped:encode(wrapped)},password);
+  return unlock(await wrapProfile(pair.privateKey,address,password),password);
+}
+
+export async function importPrivateKey(value,password) {
+  if (password.length<12) throw Error("Use at least 12 characters.");
+  const text=value.trim();
+  const invalid=()=>Error("Enter a valid 64-byte Solana keypair.");
+  if (!text || text.length>1024) throw invalid();
+  let keypair;
+  try {
+    if (text.startsWith("[")) {
+      const array=JSON.parse(text);
+      if (!Array.isArray(array) || array.length!==64 ||
+        !array.every(n=>Number.isInteger(n) && n>=0 && n<=255)) throw invalid();
+      keypair=Uint8Array.from(array);
+      array.fill(0);
+    } else keypair=bs58.decode(text);
+    if (keypair.length!==64) throw invalid();
+    const publicKey=keypair.subarray(32),address=encode(publicKey);
+    const key=await crypto.subtle.importKey("jwk",{
+      kty:"OKP",crv:"Ed25519",d:base64url(keypair.subarray(0,32)),x:base64url(publicKey)
+    },"Ed25519",true,["sign"]);
+    const challenge="decamp private key import";
+    await verify(address,challenge,encode(await crypto.subtle.sign("Ed25519",key,bytes(challenge))));
+    return await wrapProfile(key,address,password);
+  } finally {keypair?.fill(0);}
 }
 
 export async function unlock(profile,password) {

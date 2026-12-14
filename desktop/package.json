@@ -1,7 +1,7 @@
 {
   "name": "afterbell-distribution",
   "private": true,
-  "version": "0.6.6",
+  "version": "0.6.7",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"

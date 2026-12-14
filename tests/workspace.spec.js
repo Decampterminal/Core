@@ -29,6 +29,16 @@ const item=(page,name)=>page.getByRole("menuitem",{name,exact:true});
 const pane=(page,id)=>page.locator('[data-area="'+id+'"]');
 const box=(page,id)=>pane(page,id).boundingBox();
 const choose=(page,id)=>page.locator('[data-component="'+id+'"]').click();
+const chooser=(page,id="empty")=>pane(page,id).getByRole("button",{name:"Choose widget"});
+async function clickCorner(page,id,corner) {
+  const {x,y,width,height}=await box(page,id);
+  const point=[x+(corner.endsWith("right")?width-6:6),y+(corner.startsWith("bottom")?height-6:6)];
+  await page.mouse.move(...point);
+  await expect(pane(page,id)).toHaveAttribute("data-corner",corner);
+  await page.mouse.click(...point);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator(menu)).toBeHidden();
+}
 async function options(page,id,edge="top") {
   const {x,y,width,height}=await box(page,id);
   const px=edge==="left"?x+2:edge==="right"?x+width-2:x+width/2;
@@ -59,6 +69,25 @@ async function pop(page) {
   await expect(page.locator("#room")).toHaveCount(0);
   return child;
 }
+
+test("the offline desk and detached chat share the decapm mark and window icon",async({page})=>{
+  const asset=async name=>(await readFile(new URL("../desktop/assets/"+name,import.meta.url))).toString("base64");
+  const mark="data:image/svg+xml;base64,"+await asset("nav-mark.svg");
+  const icon="data:image/png;base64,"+await asset("favicon-48.png");
+  await start(page,desktop);
+  await expect(page.locator("#desk-bar")).not.toContainText("decapm");
+  await expect(page.locator(".desk-brand")).toHaveAttribute("alt","decapm");
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href",icon);
+  const chat=await pop(page);
+  await expect(chat).toHaveTitle("decapm · Chat");
+  await expect(chat.locator('link[rel="icon"]')).toHaveAttribute("href",icon);
+  for(const image of [page.locator(".desk-brand"),chat.locator(".room-title img")]) {
+    await expect(image).toHaveAttribute("src",mark);
+    await image.evaluate(img=>img.decode());
+    await expect(image).toHaveCSS("background-image","none");
+    await expect(image).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+  }
+});
 
 test("all four edges and both sides of a divider open an accessible, bounded area menu",async({page})=>{
   await start(page);
@@ -130,15 +159,157 @@ test("independent flat chart, trades, chat, markets and clock panels resize, und
   expect(await box(page,"trades")).toEqual(moved);
 });
 
-test("corner drag previews a proportional split and heading drag swaps, moves and cancels",async({page})=>{
+test("widget dimensions can shrink independently and standard undo stays out of the chat draft",async({page})=>{
+  const pulse="widget:example.market-pulse";
+  await page.addInitScript(({key,clock,pulse})=>{
+    if(!localStorage.getItem(key)) {
+      localStorage.setItem(key,JSON.stringify({desktop:{tree:{axis:"x",ratio:.42,
+        a:{axis:"y",a:clock,b:pulse},b:"room"}}}));
+    }
+  },{key:layoutKey,clock,pulse});
+  await start(page,desktop);
+  const original=await box(page,clock);
+  await pane(page,clock).press("Alt+l");
+  const width=page.getByRole("slider",{name:"Widget width"});
+  const height=page.getByRole("slider",{name:"Widget height"});
+  await width.press("Home");
+  expect((await box(page,clock)).width).toBeLessThan(206);
+  await height.press("Home");
+  expect((await box(page,clock)).height).toBeLessThan(128);
+  await page.keyboard.press("Control+z");
+  expect((await box(page,clock)).height).toBe(original.height);
+  expect((await box(page,clock)).width).toBeLessThan(206);
+  await page.keyboard.press("Meta+z");
+  expect(await box(page,clock)).toEqual(original);
+
+  await height.press("Home");
+  const compact=await box(page,clock);
+  await page.getByRole("button",{name:"Done",exact:true}).click();
+  const draft=page.locator("#composer input");
+  await draft.evaluate(el=>{el.value="Draft";});
+  await draft.press("End");
+  await page.keyboard.type("!");
+  await expect(draft).toHaveValue("Draft!");
+  await page.keyboard.press("Control+z");
+  await expect(draft).toHaveValue("Draft");
+  expect(await box(page,clock)).toEqual(compact);
+  await page.reload();
+  expect(await box(page,clock)).toEqual(compact);
+  await expect(pane(page,pulse).locator(".rpc-trigger")).toBeAttached();
+});
+
+test("all four corners create an empty area before the user picks a widget",async({page})=>{
+  await startSolana(page,desktop);
+  const picker=page.getByRole("dialog",{name:"Choose widget"});
+  const cases=[
+    ["quote","top-left","x",-1], ["quote","bottom-right","x",1],
+    ["room","top-right","y",-1], ["room","bottom-left","y",1],
+  ];
+  for(const [id,corner,axis,sign] of cases) {
+    const before=await box(page,id);
+    await clickCorner(page,id,corner);
+    await expect(chooser(page)).toBeFocused();
+    expect(Math.sign((await box(page,"empty"))[axis]-(await box(page,id))[axis])).toBe(sign);
+    await page.keyboard.press("Control+z");
+    await expect(chooser(page)).toHaveCount(0);
+    expect(await box(page,id)).toEqual(before);
+  }
+  const original=await box(page,"quote");
+  await clickCorner(page,"quote","top-left");
+  const blank=await box(page,"empty");
+  await page.keyboard.press("Enter");
+  await expect(picker).toBeVisible();
+  await expect(page.locator("#desk-direction")).toBeHidden();
+  await expect(picker.locator('[data-add="empty"]')).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(chooser(page)).toBeFocused();
+  expect(await box(page,"empty")).toEqual(blank);
+  await chooser(page).click();
+  await picker.locator('[data-add="'+clock+'"]').click();
+  expect(await box(page,clock)).toEqual(blank);
+  await expect(chooser(page)).toHaveCount(0);
+  await page.keyboard.press("Meta+z");
+  expect(await box(page,"empty")).toEqual(blank);
+  await expect(pane(page,clock)).toHaveCount(0);
+  await page.keyboard.press("Control+z");
+  await expect(chooser(page)).toHaveCount(0);
+  expect(await box(page,"quote")).toEqual(original);
+});
+
+test("empty areas split, resize and persist independently until filled in any order",async({page})=>{
+  await startSolana(page,desktop);
+  await clickCorner(page,"quote","top-left");
+  await clickCorner(page,"empty","bottom-right");
+  await expect(page.locator("main>.empty-area")).toHaveCount(2);
+  const second="empty~2";
+  await chooser(page,second).press("Alt+l");
+  const slider=page.getByRole("slider",{name:"Area height"});
+  await slider.press("ArrowLeft");
+  await page.keyboard.press("Escape");
+  const firstBox=await box(page,"empty"),secondBox=await box(page,second);
+  await page.reload();
+  expect(await box(page,"empty")).toEqual(firstBox);
+  expect(await box(page,second)).toEqual(secondBox);
+  await chooser(page,second).click();
+  await page.locator('[data-add="'+clock+'"]').click();
+  expect(await box(page,clock)).toEqual(secondBox);
+  expect(await box(page,"empty")).toEqual(firstBox);
+  await chooser(page).focus();
+  await page.locator('[data-desk="widget"]').click();
+  const entry=page.locator('[data-add="'+clock+'"]');
+  await expect(entry.locator("small")).toHaveText("Copy");
+  await entry.click();
+  expect(await box(page,clock+"~2")).toEqual(firstBox);
+  expect(await box(page,clock)).toEqual(secondBox);
+  await expect(page.locator("main>.empty-area")).toHaveCount(0);
+  await expect(page.locator("main>[data-area]:visible")).toHaveCount(5);
+});
+
+test("a corner tap creates a portrait area that can be filled later",async({browser})=>{
+  const page=await browser.newPage({isMobile:true,hasTouch:true});
+  try {
+    for(const [width,height] of [[320,620],[390,844]]) {
+      await start(page,room+"#markets",{width,height});
+      const {x,y}=await box(page,"quote");
+      await page.touchscreen.tap(x+26,y+26);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      const blank=await box(page,"empty");
+      expect(blank.y).toBeLessThan((await box(page,"quote")).y);
+      expect((await chooser(page).boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await chooser(page).tap();
+      await page.locator('[data-add="'+clock+'"]').tap();
+      expect(await box(page,clock)).toEqual(blank);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toEqual(0);
+      await page.keyboard.press("Control+z");
+      await page.keyboard.press("Control+z");
+      await expect(page.locator("main>[data-area]:visible")).toHaveCount(2);
+    }
+  } finally {await page.context().close();}
+});
+
+test("corner drag previews a proportional empty split and heading drag swaps, moves and cancels",async({page})=>{
   await startSolana(page);
   const quote=await box(page,"quote");
   const origin=[quote.x+6,quote.y+6];
   await page.mouse.move(...origin);
   await expect(pane(page,"quote")).toHaveAttribute("data-corner","top-left");
-  await drag(page,origin,[quote.x+320,quote.y+60]);
-  await expect(page.locator("#area-preview")).toBeVisible();
-  await choose(page,clock);
+  await drag(page,origin,[quote.x+320,quote.y+60],true);
+  await expect(chooser(page)).toHaveCount(0);
+  const market=await box(page,"market");
+  await drag(page,origin,[market.x+60,market.y+60]);
+  expect(await box(page,"quote")).toEqual(quote);
+  await page.mouse.move(...origin);
+  await page.mouse.down();
+  await page.mouse.move(quote.x+320,quote.y+60,{steps:8});
+  const marker=page.locator("#area-preview");
+  await expect(marker).toBeVisible();
+  const preview=await marker.boundingBox();
+  await page.mouse.up();
+  await expect(marker).toBeHidden();
+  await expect(page.locator(menu)).toBeHidden();
+  expect(await box(page,"empty")).toEqual(preview);
+  await chooser(page).click();
+  await page.locator('[data-add="'+clock+'"]').click();
   const before=await box(page,clock);
   expect(Math.abs(before.width-320)).toBeLessThan(6);
   const target=await box(page,"market");

@@ -1,6 +1,7 @@
 // A manifest is data only. Its fields never name code, DOM nodes, URLs or storage keys.
 export const format="afterbell.widget/v1";
 export const maxBytes=16*1024;
+export const maxBlocks=6;
 export const symbols=["active","JUP","BONK","PYTH"];
 const plain=(s,n)=>typeof s==="string" && s.length<=n && s.trim() && !/[\ud800-\udfff]/u.test(s) &&
   !/[\x00-\x09\x0b-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/u.test(s);
@@ -18,7 +19,7 @@ export function validateWidget(data) {
     "Use a version like 1.0.0.");
   requireValue(single(data.name,48),"Enter a name of up to 48 characters.");
   if (data.description!==undefined) requireValue(plain(data.description,180),"Check the widget description.");
-  requireValue(Array.isArray(data.blocks) && data.blocks.length>=1 && data.blocks.length<=6,"Include 1 to 6 blocks.");
+  requireValue(Array.isArray(data.blocks) && data.blocks.length>=1 && data.blocks.length<=maxBlocks,"Include 1 to "+maxBlocks+" blocks.");
   for (const b of data.blocks) {
     switch (b?.type) {
       case "quote":

@@ -71,6 +71,11 @@ function showRoom() {
   });
   room.webContents.on("will-navigate",event=>event.preventDefault());
   room.webContents.on("will-redirect",event=>event.preventDefault());
+  room.webContents.on("before-input-event",(_event,input)=>{
+    // Let the renderer choose between native text undo and workspace undo.
+    room.webContents.setIgnoreMenuShortcuts((input.meta || input.control) && !input.alt &&
+      !input.shift && input.key.toLowerCase()==="z");
+  });
   room.webContents.on("did-start-navigation",({isSameDocument,isMainFrame})=>{
     if (isMainFrame && !isSameDocument) endSession();
   });

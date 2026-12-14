@@ -141,6 +141,10 @@ export function parseHistory(json,token,period,now) {
   const rows=json.data?.attributes?.ohlcv_list;
   if (json.meta?.base?.address!==token.mint || json.meta?.quote?.address!==USDC ||
       !Array.isArray(rows) || !rows.length) throw Error("Missing USDC pool data");
+  return parseCandles(rows,period,now);
+}
+
+export function parseCandles(rows,period,now) {
   const bars=new Map();
   for (const [time,open,high,low,close,volume] of rows) {
     const bar={time,open,high,low,close,volume};

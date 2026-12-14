@@ -1,5 +1,5 @@
 import {createModal,createSelect,confirmAction,message} from "../frontend/ui.js";
-import {areaSource,marketDesk,presets,repeatable} from "./area-tree.js";
+import {areaSource,isEmptyArea,marketDesk,presets,repeatable} from "./area-tree.js";
 import {icon as areaIcon} from "./area-menu.js";
 import {icon} from "./series-library.js";
 
@@ -8,11 +8,11 @@ const storage="afterbell-saved-desks-v1";
 const defaults=presets.map(([id,name])=>({id,name,tree:marketDesk("desktop",id)}));
 const placements=[["right","Split right"],["bottom","Split below"],["left","Split left"],["top","Split above"],["replace","Replace"]];
 const captions={
-  widget:"Add widget",charts:"Charts",right:"Split right",bottom:"Split below",
-  undo:"Undo layout change · Alt Z",settings:"Settings"
+  widget:"Add widget",right:"Split right",bottom:"Split below",
+  undo:"Undo layout change · ⌘Z / Ctrl+Z",settings:"Settings"
 };
 const symbols={
-  widget:icon("plus"),charts:icon("search"),right:areaIcon("right"),bottom:areaIcon("bottom"),
+  widget:icon("plus"),right:areaIcon("right"),bottom:areaIcon("bottom"),
   undo:areaIcon("undo"),settings:icon("tune")
 };
 function span(text) {
@@ -131,7 +131,7 @@ export function deskBar({command,restore,validTree,insert,install,charts}) {
     const key=button.dataset.desk;
     button.innerHTML=symbols[key];
     button.dataset.tip=captions[key];
-    if(key==="widget" || key==="charts") button.append(span(captions[key]));
+    if(key==="widget") button.append(span(captions[key]));
     button.onclick=()=>command(key,button);
   }
   selected.onclick=()=>command("area",selected);
@@ -159,23 +159,30 @@ export function deskBar({command,restore,validTree,insert,install,charts}) {
       button.disabled=same && (!copy || replacing);
       button.innerHTML=id.startsWith("widget:")?areaIcon("layout"):id==="room"?areaIcon("pop"):icon(id==="series:FNG"?"meter":"trend");
       const note=document.createElement("small");
-      note.textContent=button.disabled?"Selected":!used?"Add":replacing?"Swap":copy?"Copy":"Move";
+      note.textContent=button.disabled?"Selected":!used?"Add":copy && (!replacing || isEmptyArea(target.value))?"Copy":replacing?"Swap":"Move";
       button.append(span(title),note);
       button.onclick=()=>pick((target,edge,ratio)=>insert(target,id,edge,ratio));
       list.append(button);
     }
     if(!list.childElementCount) list.append(span("No matching widgets"));
   }
-  direction.onchange=target.onchange=filter.oninput=drawEntries;
+  direction.onchange=filter.oninput=drawEntries;
+  target.onchange=()=>{
+    if(isEmptyArea(target.value)) directions.setValue("replace");
+    drawEntries();
+  };
   filter.onkeydown=e=>{
     if(e.key==="Enter") $("desk-items").querySelector("button:enabled")?.click();
   };
   function showWidgets(state) {
     options=state;
     const {id,edge,ids,catalog}=state;
+    const filling=isEmptyArea(id) && !edge;
+    $("desk-add-title").textContent=filling?"Choose widget":"Add widget";
+    $("desk-add").querySelector(".desk-placement").hidden=filling;
     targets.setOptions(ids.map(key=>[key,catalog.get(key)]),id);
     directions.setValue(edge??"replace");
-    const available=[...catalog].filter(([key])=>areaSource(key)===key && key!=="widgets");
+    const available=[...catalog].filter(([key])=>areaSource(key)===key && key!=="widgets" && !isEmptyArea(key));
     const rank=key=>key.startsWith("widget:")?0:key.startsWith("chart:")?2:1;
     entries=available.sort(([a],[b])=>rank(a)-rank(b)).map(([key,name])=>[key,titleFor(key)??name]);
     filter.value="";

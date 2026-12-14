@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {generateKeyPairSync,sign} from "node:crypto";
+import {generateKeyPairSync,sign,verify} from "node:crypto";
 import {mkdtempSync,rmSync} from "node:fs";
 import {join} from "node:path";
 import {tmpdir} from "node:os";
 import bs58 from "bs58";
-import {connect,sessionLifetime} from "../identity.js";
+import {connect,importPrivateKey,sessionLifetime,unlock} from "../identity.js";
 import {createEvent,empty,extend,verifyMessage} from "../events.js";
 import {publicSigner,verifyPublic} from "../public-events.js";
 import {createSolanaRoom,verifySolanaSignature} from "../../protocol/solana-wallet.mjs";
@@ -13,6 +13,33 @@ import {hash,messageId,room,signable} from "../../protocol/room.mjs";
 import {fixture} from "../../protocol/tests/fixture.mjs";
 
 globalThis.location=new URL("https://chat.test/room.html");
+
+test("Solana Base58 and JSON keypairs become encrypted local chat profiles for the same address",async()=>{
+  const {privateKey,publicKey}=generateKeyPairSync("ed25519");
+  const {d,x}=privateKey.export({format:"jwk"});
+  const publicBytes=Buffer.from(x,"base64url"),address=bs58.encode(publicBytes);
+  const keypair=Buffer.concat([Buffer.from(d,"base64url"),publicBytes]);
+  const password="Import test passphrase only";
+  const secret=bs58.encode(keypair);
+  const message="Local chat message";
+  for(const input of [secret,JSON.stringify([...keypair])]) {
+    const profile=await importPrivateKey(input,password);
+    assert.equal(profile.address,address);
+    assert.deepEqual(Object.keys(profile).sort(),["address","format","iv","salt","wrapped"]);
+    assert.ok(!JSON.stringify(profile).includes(secret));
+    await assert.rejects(unlock(profile,"Incorrect passphrase"));
+    const identity=await unlock(profile,password);
+    assert.equal(identity.address,address);
+    assert.ok(verify(null,Buffer.from(message),publicKey,bs58.decode(await identity.sign(message))));
+  }
+  const differentAddress=Buffer.from(keypair);
+  differentAddress[63]^=1;
+  const invalidByte=[...keypair];
+  invalidByte[0]=256;
+  for(const input of [address,bs58.encode(differentAddress),JSON.stringify(invalidByte),"not a key"]) {
+    await assert.rejects(importPrivateKey(input,password));
+  }
+});
 
 function provider() {
   const pair=generateKeyPairSync("ed25519");

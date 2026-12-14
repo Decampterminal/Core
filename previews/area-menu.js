@@ -1,5 +1,5 @@
 import {dismissControls,tickerImage} from "../frontend/ui.js";
-import {areaSource,edges,repeatable} from "./area-tree.js";
+import {areaSource,edges,isEmptyArea,repeatable} from "./area-tree.js";
 
 const names={left:"Left",right:"Right",top:"Above",bottom:"Below"};
 const symbols={
@@ -80,17 +80,19 @@ export function areaMenu({preview,action}) {
     menu.replaceChildren(back);
     const browse=button("Browse charts…","insert",()=>run("browse"));
     browse.dataset.library="";
-    menu.append(browse,button("Add widget…","add",()=>run("widget")));
+    const filling=!edge && isEmptyArea(state.id);
+    if(edge) menu.append(button("Empty area","layout",()=>run("insert","empty")));
+    menu.append(browse,button(filling?"Choose widget…":"Add widget…","add",()=>run("widget")));
     for(const [id,label] of state.catalog) {
-      if(areaSource(id)!==id) continue;
+      if(areaSource(id)!==id || isEmptyArea(id)) continue;
       const onDesk=[...state.visible].some(key=>areaSource(key)===id);
-      const copy=edge && repeatable(id) && onDesk;
+      const copy=(edge || filling) && repeatable(id) && onDesk;
       if(id===state.id && !copy) continue;
       if((id.startsWith("series:") || id.startsWith("tv:")) && !onDesk &&
         !["series:BTC","series:ETH","series:FNG"].includes(id)) continue;
       const used=state.visible.has(id);
       const dock=id==="room" && state.detached;
-      const item=button(label,dock?"pop":copy?"add":used?"change":"add",()=>run(edge?"insert":"place",id),
+      const item=button(label,dock?"pop":copy?"add":used?"change":"add",()=>run("insert",id),
         dock?"Dock":copy?"Copy":used?(edge?"Move":"Swap"):undefined);
       if(id.startsWith("chart:")) item.firstElementChild.outerHTML=tickerImage(id.slice(6));
       item.dataset.component=id;

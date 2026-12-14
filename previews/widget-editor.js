@@ -1,5 +1,5 @@
 import {createSelect} from "../frontend/ui.js";
-import {format,symbols,validateWidget} from "./widget-format.js";
+import {format,maxBlocks,symbols,validateWidget} from "./widget-format.js";
 
 const $=id=>document.getElementById("widget-"+id);
 const types={quote:"Ticker",stats:"Stats",clock:"Clock",text:"Note"};
@@ -17,13 +17,54 @@ function block(type) {
   return {type,symbol:"active",trend:true};
 }
 
-function nextVersion(version) {
+export function nextVersion(version) {
   const parts=version.split(".").map(Number);
   for (let i=2;i>=0;i--) {
     if (parts[i]<999999) {parts[i]++;return parts.join(".");}
     parts[i]=0;
   }
   return version;
+}
+
+export function pickClock(blocks,add) {
+  const input=$("city"),list=$("zones");
+  const used=new Set(blocks.map(b=>new Intl.DateTimeFormat("en",{timeZone:b.zone}).resolvedOptions().timeZone));
+  const zones=["UTC",...Intl.supportedValuesOf("timeZone")].sort((a,b)=>city(a).localeCompare(city(b),"en"));
+  $("clock-count").textContent=blocks.length+" of "+maxBlocks+" clocks · Applies to all copies";
+  function draw() {
+    const search=input.value.trim().toLowerCase().replaceAll(" ","_");
+    const results=document.createDocumentFragment();
+    for(const zone of zones) {
+      if(!zone.toLowerCase().includes(search)) continue;
+      const button=document.createElement("button"),name=document.createElement("span");
+      const location=document.createElement("small"),action=document.createElement("span");
+      const label=city(zone);
+      button.type="button";
+      button.disabled=used.has(zone);
+      name.textContent=label;
+      location.textContent=zone;
+      name.append(location);
+      action.textContent=button.disabled?"Added":"Add";
+      button.append(name,action);
+      button.onclick=()=>add({type:"clock",zone,label});
+      results.append(button);
+    }
+    if(!results.childElementCount) {
+      const empty=document.createElement("p");
+      empty.textContent="No matching time zones";
+      results.append(empty);
+    }
+    list.replaceChildren(results);
+    list.scrollTop=0;
+  }
+  input.value="";
+  input.oninput=draw;
+  input.onkeydown=e=>{
+    if(e.isComposing || !input.value.trim()) return;
+    if(e.key==="Enter") list.querySelector("button:enabled")?.click();
+  };
+  draw();
+  input.focus();
 }
 
 // Keep the mutable draft separate from installed versions, including nested
@@ -62,8 +103,8 @@ export function createWidgetEditor(changed) {
     $("up").disabled=!index;
     $("down").disabled=index===blocks.length-1;
     $("drop").disabled=blocks.length===1;
-    $("count").textContent=`Add block · ${blocks.length} of 6`;
-    for (const button of insert) button.disabled=blocks.length===6;
+    $("count").textContent=`Add block · ${blocks.length} of ${maxBlocks}`;
+    for (const button of insert) button.disabled=blocks.length===maxBlocks;
     $("zone-field").hidden=type!=="clock";
     $("text-field").hidden=type!=="text";
     $("token-field").hidden=type!=="quote" && type!=="stats";
@@ -97,7 +138,7 @@ export function createWidgetEditor(changed) {
     $("block").focus();
   };
   for (const button of insert) button.onclick=()=>{
-    if (blocks.length>=6) return;
+    if (blocks.length>=maxBlocks) return;
     blocks.push(block(button.dataset.insert));
     showBlock(blocks.length-1);
     (button.dataset.insert==="text"?$("text"):$("block")).focus();

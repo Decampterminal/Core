@@ -2,17 +2,28 @@
    workspace, not to individual components or their content. */
 main[data-page] {
   position:relative;display:block;isolation:isolate;width:100%;height:100dvh;
-  --gutter:10px;--desk-line:#404043;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  --gutter:10px;--desk-line:#404043;--pane-x:20px;--pane-y:16px;
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
   scrollbar-color:#484848 transparent;
 }
 main>[data-area],main>.ui-splitter {position:absolute;min-width:0;min-height:0}
 main>[data-area],.floating-chat #room {
   margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;
-  padding:16px 20px;outline:none;
+  padding:var(--pane-y,16px) var(--pane-x,20px);outline:none;
 }
 #market,.aux-area {padding-bottom:10px}
 main>[data-area]:not(#room) {overflow:hidden}
 main>.standalone.widget-card {overflow:auto;scrollbar-width:thin;scrollbar-color:#444 transparent}
+main>.empty-area {display:grid;place-items:center;container:empty / inline-size}
+.empty-area button {
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  min-width:var(--ui-touch);min-height:var(--ui-touch);padding:0 12px;border-radius:6px;
+  color:#ddd;background:#ffffff0d;font-size:14px;font-weight:500;
+}
+.empty-area button:is(:hover,:focus-visible) {color:white;background:#ffffff1c}
+@container empty (max-width:160px) {
+  .empty-area button span {display:none}
+}
 main>[data-area]>.bar,.market-heading,#widget-grid .widget-card>.bar,.floating-chat #room>.bar {
   cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;
 }
@@ -74,7 +85,8 @@ main .widget-more,main .rpc-trigger,main .room-tools>button {border-radius:6px}
 .market-heading .widget-actions {top:0;max-width:100%}
 .market-heading .widget-actions:empty {display:none}
 .aux-area {display:flex;flex-direction:column;container:list / inline-size}
-main .standalone>.bar h3 {font-size:20px;line-height:1.2;letter-spacing:-.045em;font-weight:650;color:#f4f4f4}
+main .standalone>.bar h3 {font-size:20px;line-height:1.2;letter-spacing:-.045em;font-weight:650;color:#f4f4f4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main .standalone .widget-clock {min-height:44px}
 main .standalone .widget-more {margin-right:0}
 .aux-area #trade-panel {flex:1}
@@ -109,7 +121,7 @@ main.no-chat .market-heading .layout-button {display:grid;min-width:44px;padding
 #area-menu .area-split button:is(:hover,:focus-visible) svg {color:#111}
 #area-menu .area-back {font-weight:600}
 #area-status {position:fixed;z-index:1200;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);
-  color:#111;background:#fafafa;font-size:14px;padding:13px 16px;border-radius:6px}
+  color:#111;background:#fafafa;font-size:14px;padding:13px 16px;border-radius:6px;overflow-wrap:anywhere}
 body.floating-chat {display:block;background:#151515;width:100%;height:100dvh;padding:0}
 body.floating-chat #room {position:relative;inset:auto!important;display:flex;width:100%!important;height:100%!important}
 .floating-chat #room>.bar.returning {cursor:grabbing}
@@ -137,14 +149,14 @@ body.floating-chat #room {position:relative;inset:auto!important;display:flex;wi
 }
 @media (min-width:851px) {
   body:not(.floating-chat) {padding-inline:3px}
-  main>[data-area] {padding:14px 18px}
+  main[data-page] {--pane-x:18px;--pane-y:14px}
   main>.quote {gap:8px}
 }
 @media (max-width:850px) {
   body:not(.desktop-app,.floating-chat) {gap:0;padding:max(0px,env(safe-area-inset-top)) max(0px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(0px,env(safe-area-inset-left))}
   body:not(.desktop-app) main[data-page] {height:100%;--gutter:14px}
   body.desktop-app {padding:0 3px}
-  main>[data-area],.floating-chat #room {padding:10px 14px}
+  main[data-page],.floating-chat #room {--pane-x:14px;--pane-y:10px}
   body:not(.desktop-app) main #room #pop-chat {display:none}
   body:not(.desktop-app) main .ui-splitter::after {
     width:44px;height:44px;background:linear-gradient(var(--grip) 0 0) center/36px 3px no-repeat;
@@ -152,7 +164,7 @@ body.floating-chat #room {position:relative;inset:auto!important;display:flex;wi
   body:not(.desktop-app) main .ui-splitter[aria-orientation=vertical]::after {background-size:3px 36px}
 }
 @media (max-width:850px) and (max-height:520px) {
-  main>[data-area],.floating-chat #room {padding:6px 9px}
+  main[data-page],.floating-chat #room {--pane-x:9px;--pane-y:6px}
 }
 @media(prefers-contrast:more),(prefers-reduced-transparency:reduce) {
   #area-menu,.dock-menu {background:#262626;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -199,8 +211,7 @@ body.floating-chat #room {position:relative;inset:auto!important;display:flex;wi
 #desk-bar svg,#desk-gallery-items svg,#desk-items svg {
   width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
 }
-.desk-brand {display:flex;align-items:center;gap:8px;font-size:20px;letter-spacing:-.065em;font-weight:700;color:white}
-#desk-bar .desk-brand img {width:23px;height:23px}
+.desk-brand {display:block;flex:none}
 #desk-bar button {
   display:flex;align-items:center;justify-content:center;gap:8px;color:#dadada;
   height:44px;min-width:44px;position:relative;isolation:isolate;padding:0 12px;
@@ -248,6 +259,7 @@ body.floating-chat #room {position:relative;inset:auto!important;display:flex;wi
 #save-layout button,.desk-sources button,#desk-tools button {border-radius:8px}
 #desk-save-status {font-size:13px;color:#ccc;margin:10px 0 0}
 .desk-placement {margin:16px 0 8px}
+.desk-placement[hidden]+#desk-filter {margin-top:16px}
 #desk-add .action-row button {flex:1;min-width:0;border-radius:8px}
 #desk-add .ui-select {gap:6px;font-size:14px}
 #desk-add .ui-select span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
@@ -261,12 +273,11 @@ body.floating-chat #room {position:relative;inset:auto!important;display:flex;wi
 #desk-tools button:hover,.desk-sources button:hover {background:#ffffff1e}
 @media(max-width:1030px) {
   #desk-bar:not([hidden]) {gap:8px;padding-inline:10px}
-  #desk-bar .desk-brand span {display:none}
   #desk-bar button span {max-width:13vw}
   #desk-bar button {padding-inline:8px}
 }
 @media(max-width:850px) {
-  #desk-bar :is(button[data-desk=charts],button[data-desk=widget]) span,.desk-brand {display:none}
+  #desk-bar button[data-desk=widget] span {display:none}
   #desk-bar #desk-layouts {margin-right:0}
 }
 @media(max-width:600px) {

@@ -243,7 +243,7 @@ export function seriesViews() {
   const browse=chartLibrary(),configure=settingsPanel(),watch=seriesFeed();
   const views=new Map();
   return {
-    browse,
+    browse,watch,
     copyPreferences(fromId,toId) {
       const c=lookup(areaSource(fromId));
       if(!c || c.external || areaSource(toId)!==c.id || fromId===toId) return false;

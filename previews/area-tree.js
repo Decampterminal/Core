@@ -3,7 +3,8 @@
 // A repeatable source can occupy several independent leaves. Bare IDs keep
 // existing workspaces valid. The suffix is outside the registry ID grammar.
 export const areaSource=id=>id?.replace(/~[1-9]\d{0,4}$/,"");
-export const repeatable=id=>/^(widget|chart|series|tv):/.test(id);
+export const isEmptyArea=id=>areaSource(id)==="empty";
+export const repeatable=id=>isEmptyArea(id) || /^(widget|chart|series|tv):/.test(id);
 export function nextArea(tree,id) {
   const base=areaSource(id),used=new Set(leaves(tree));
   if(!repeatable(base) || !used.has(base)) return base;

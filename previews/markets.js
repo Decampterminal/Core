@@ -5,6 +5,7 @@ import {compact,price,sign,percent,summary,savedChoice,periodPicker,createPlot,p
 import {createTrades,transactionLink} from "./trades.js";
 import {marketFeed} from "./market-feed.js";
 import {installWidgets} from "./widgets.js";
+import {seriesViews} from "./series.js";
 import {installConnectionSettings} from "./connection-ui.js";
 import {roomQuery} from "./chat-window.js";
 
@@ -48,10 +49,11 @@ export function installMarkets(mobile) {
   const rows=tokens.map(row);
   const settings=installConnectionSettings(feed.configure);
   const charts=pairCharts(feed,settings);
+  const series=seriesViews();
   const widgets=installWidgets(symbol=>{
     const s=symbol==="active" ? feed.get(token,period) : feed.get(tokens.find(t=>t.sym===symbol));
     return {...s,...summary(s),status:feed.status(s)};
-  },settings);
+  },settings,series);
   const info=createModal($("#data-dialog"));
   periodPicker($("#range"),choice,next=>{
     choice=next;
@@ -157,5 +159,5 @@ export function installMarkets(mobile) {
   }
   rows.forEach(({button},index)=>ticker(button,index));
   select(token);
-  return {ticker,widgets,trades,settings,charts};
+  return {ticker,widgets,trades,settings,charts,series};
 }

@@ -1,10 +1,11 @@
 import {createModal,createSelect} from "../frontend/ui.js";
-import {groups,findCharts,chartURL,libraryChart} from "./chart-catalog.js";
-import {areaSource} from "./area-tree.js";
+import {groups,findCharts,chartURL,libraryChart,widgetMarket} from "./chart-catalog.js";
+import {areaSource,isEmptyArea} from "./area-tree.js";
 
 const symbols={
   search:'<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/>',
   plus:'<path d="M5 12h14M12 5v14"/>',
+  minus:'<path d="M5 12h14"/>',
   arrow:'<path d="M6 18 18 6M6 6h12v12"/>',
   more:'<path d="m6 9 6 6 6-6"/>',
   tune:'<path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',
@@ -40,7 +41,8 @@ export function chartLibrary() {
   root.id="chart-library";root.setAttribute("aria-labelledby","library-title");
   root.innerHTML='<div class="bar"><h2 id="library-title">Charts</h2><button data-close aria-label="Close charts">×</button></div>'+
     '<div class="library-search">'+icon("search")+'<input id="symbol-search" type="search" autocomplete="off" spellcheck="false" maxlength="80" placeholder="Bitcoin, VIX, NASDAQ:AAPL…" aria-label="Search charts">'+
-    '<button type="button" id="chart-group" aria-label="Market category"></button></div>'+
+    '<button type="button" id="chart-group" aria-label="Market category"></button>'+
+    '<button type="button" id="follow-chart" hidden>Follow chart</button></div>'+
     '<div class="library-placement action-row"><button type="button" data-put="here">Replace</button><button type="button" data-put="right">Add right</button><button type="button" data-put="bottom">Add below</button></div>'+
     '<p class="library-hint"></p><div id="chart-results" role="region" aria-label="Chart results"></div>'+
     '<p class="library-note" role="status"></p>';
@@ -52,12 +54,16 @@ export function chartLibrary() {
   const groupBtn=root.querySelector("#chart-group"),placement=root.querySelector(".library-placement");
   const hint=root.querySelector(".library-hint"),note=root.querySelector(".library-note");
   const filter=createSelect(groupBtn,groups.map(g=>[g,g]),group);
+  const follow=root.querySelector("#follow-chart");
+  follow.onclick=()=>{modal.close();picker.choose(null);};
   let place,active,target;
   function status(item) {
+    if(picker.adding) return active.has(item.id)?"Added":"Add";
+    if(picker.ticker) return item.id===target?"Selected":"Choose";
     if(picker.insert) return "Insert";
     if(item.external) return "Open ↗";
     if(item.id===target) return place!=="here" && item.kind!=="pool"?"Copy":"On desk";
-    if(active.has(item.id)) return place==="here"?"Swap":"Move";
+    if(active.has(item.id)) return place!=="here"?"Move":isEmptyArea(target)?"Copy":"Swap";
     return item.kind==="widget"?"Online":"Local";
   }
   function setWhere(value) {
@@ -71,9 +77,11 @@ export function chartLibrary() {
   }
   for(const b of placement.children) b.onclick=()=>setWhere(b.dataset.put);
   function draw() {
-    const matches=findCharts(search.value,group,favorites);
+    const found=findCharts(search.value,group,favorites);
+    const matches=picker.ticker?found.filter(widgetMarket):found;
     results.replaceChildren();
-    note.textContent=matches.length?(picker.insert?"Review the draft before sending.":
+    note.textContent=picker.ticker?(matches.length?"Follow chart uses the selected Solana pair and range.":"No matching spot pairs. Try BTC, SOL or BONK."):
+      matches.length?(picker.insert?"Review the draft before sending.":
       "Online charts use TradingView. Some markets are delayed or open on TradingView only."):
       group==="Favorites"?"Use the star beside a chart to save it here.":"Try a ticker, a pair like BTCUSDT, or EXCHANGE:SYMBOL under All.";
     if(!matches.length) return;
@@ -97,6 +105,7 @@ export function chartLibrary() {
         b.setAttribute("aria-label","Open "+item.symbol+" on TradingView");
       } else {
         b.type="button";
+        b.disabled=!!picker.adding && active.has(item.id);
         b.onclick=()=>{modal.close();picker.choose(item,place==="here"?null:place);};
       }
       const star=tool("Favorite "+item.symbol,"stars",()=>{
@@ -119,9 +128,13 @@ export function chartLibrary() {
   search.oninput=draw;
   root.addEventListener("keydown",event=>{
     if(event.defaultPrevented || event.isComposing || groupBtn.getAttribute("aria-expanded")==="true") return;
-    const options=[...results.querySelectorAll(".choose-market")];
+    if(event.key==="Enter" && event.target===search) {
+      event.preventDefault();
+      results.querySelector(".choose-market")?.click();
+      return;
+    }
+    const options=[...results.querySelectorAll(".choose-market:not(:disabled)")];
     const i=options.indexOf(event.target);
-    if(event.key==="Enter" && event.target===search && options[0]) {event.preventDefault();options[0].click();}
     if(!["ArrowDown","ArrowUp"].includes(event.key) || (event.target!==search && i<0)) return;
     event.preventDefault();
     const next=i+(event.key==="ArrowUp"?-1:1);
@@ -138,10 +151,17 @@ export function chartLibrary() {
     active=new Set(Array.from(options.active??[],areaSource));
     target=options.target && areaSource(options.target);
     search.value="";
+    groupBtn.hidden=!!options.ticker;
+    follow.hidden=!options.ticker;
+    follow.disabled=!!options.adding && active.has("active");
+    follow.setAttribute("aria-pressed",String(target==="active"));
+    search.placeholder=options.ticker?"BTC, ETH, SOL…":"Bitcoin, VIX, NASDAQ:AAPL…";
+    search.setAttribute("aria-label",options.ticker?"Search tickers":"Search charts");
     placement.hidden=!!(options.label||options.insert);
     placement.children[1].hidden=!!options.mobile;
     setWhere(options.edge||"here");
-    root.querySelector("h2").textContent=options.insert?"Insert ticker":"Charts";
+    root.querySelector("h2").textContent=options.adding?"Add ticker":options.ticker?"Change ticker":options.insert?"Insert ticker":"Charts";
+    root.querySelector("[data-close]").setAttribute("aria-label",options.ticker?"Close ticker picker":"Close charts");
     draw();
     modal.present();
     search.focus({preventScroll:true});

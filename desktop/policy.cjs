@@ -12,8 +12,11 @@ function documentResponse(html) {
     "style-src 'unsafe-inline'", "img-src data:", "font-src data:",
     "frame-src afterbell://chart",
     "connect-src https://api.geckoterminal.com https://raw.githubusercontent.com "+
+      "https://api.dexscreener.com/metas/trending/v1 https://api.dexscreener.com/metas/meta/v1/ "+
+      "https://api.dexscreener.com/token-boosts/top/v1 https://api.dexscreener.com/tokens/v1/solana/ "+
       "https://data-api.binance.vision wss://data-stream.binance.vision https://api.exchange.coinbase.com "+
-      "https://api.upbit.com https://api.frankfurter.dev https://api.alternative.me wss://relay.primal.net wss://nos.lol"
+      "https://api.upbit.com https://api.frankfurter.dev https://api.alternative.me wss://relay.primal.net wss://nos.lol "+
+      "wss://pumpportal.fun/api/data"
   ].join("; ");
   const headers={"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":policy,
     "X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Cache-Control":"no-store"};
@@ -33,6 +36,9 @@ function externalLink(value) {
     return validSymbol(symbol) && value===chartURL(symbol);
   }
   return value==="https://www.tradingview.com/" || value==="https://alternative.me/crypto/fear-and-greed-index/" ||
+    /^https:\/\/pump\.fun\/coin\/[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value) ||
+    /^https:\/\/dexscreener\.com\/solana\/[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value) ||
+    /^https:\/\/dexscreener\.com\/metas\/[a-z0-9][a-z0-9-]{0,79}$/.test(value) ||
     /^https:\/\/www\.geckoterminal\.com\/solana\/pools\/[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value) ||
     /^https:\/\/explorer\.solana\.com\/tx\/[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(value);
 }

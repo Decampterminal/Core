@@ -86,6 +86,11 @@ test("only the built room is accessible via the app protocol",async()=>{
   const csp=response.headers.get("content-security-policy");
   assert.match(csp,/script-src 'sha256-[^']+' 'wasm-unsafe-eval';/);
   assert.match(csp,/default-src 'none'/);
+  assert.deepEqual(csp.split(/[;\s]+/).filter(url=>url.includes("pump")),["wss://pumpportal.fun/api/data"]);
+  assert.deepEqual(csp.split(/[;\s]+/).filter(url=>url.includes("dexscreener")),[
+    "https://api.dexscreener.com/metas/trending/v1","https://api.dexscreener.com/metas/meta/v1/",
+    "https://api.dexscreener.com/token-boosts/top/v1","https://api.dexscreener.com/tokens/v1/solana/"
+  ]);
   for(const url of [home+"?file=a",home+"/../main.cjs","afterbell://other/index.html","file:///index.html"]) {
     assert.equal(handler(new Request(url)).status,404);
   }
@@ -107,9 +112,17 @@ test("only one blank chat window with a fresh name may open from the trusted des
 });
 test("only supported market links can open in the default browser",()=>{
   for(const token of tokens) assert.ok(externalLink("https://www.geckoterminal.com/solana/pools/"+token.pool));
+  const dex="https://dexscreener.com/";
+  assert.ok(externalLink(dex+"solana/"+tokens[0].pool));
+  assert.ok(externalLink(dex+"metas/internet-animals"));
+  for(const path of ["metas/../other","metas/x?to=other","metas/a/b","metas/%2e","solana/invalid",
+    "solana/"+tokens[0].pool+"#fragment","ethereum/"+tokens[0].pool]) assert.equal(externalLink(dex+path),false);
   assert.ok(externalLink("https://www.tradingview.com/"));
   assert.ok(externalLink("https://explorer.solana.com/tx/"+"A".repeat(87)));
+  const coin="https://pump.fun/coin/"+"A".repeat(44);
+  assert.ok(externalLink(coin));
   for(const url of ["javascript:1","file:///test","https://www.tradingview.com.evil.test/",
+    coin+"?trade=1",coin+"/trade",coin.replace("pump.fun","pump.fun.example.org"),"https://pump.fun/coin/bad",
     "https://explorer.solana.com/tx/a?url=external","https://raw.githubusercontent.com/user/repo/HEAD/widget.json"]) {
     assert.equal(externalLink(url),false);
   }

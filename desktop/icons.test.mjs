@@ -3,6 +3,12 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
 const read=name=>readFileSync(new URL("./assets/"+name,import.meta.url));
+test("the web app uses the desktop navigation mark and favicons",()=>{
+  for(const name of ["nav-mark.svg","favicon-48.png","favicon.ico"]) {
+    assert.deepEqual(readFileSync(new URL("../frontend/"+name,import.meta.url)),read(name));
+  }
+});
+
 function png(data,size) {
   assert.equal(data.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
   assert.equal(data.readUInt32BE(16),size);
@@ -37,6 +43,7 @@ test("macOS uses the same artwork at standard and Retina resolutions",()=>{
     assert.ok(end>pos+8 && end<=icns.length);
     const data=icns.subarray(pos+8,end);
     png(data,sizes[key]);
+    if (sizes[key]===1024) assert.deepEqual(data,read("mark.png"));
     if (sizes[key]===512) assert.deepEqual(data,read("favicon-512.png"));
     delete sizes[key];
     pos=end;

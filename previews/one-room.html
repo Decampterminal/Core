@@ -361,17 +361,16 @@ article .action-row .remove {font-weight:500}
 </head>
 <body>
 <header id="desk-bar" hidden aria-label="Workspace">
-  <div class="desk-brand"><img width="23" height="23" src="../desktop/assets/favicon-48.png" alt=""><span>decapm</span></div>
+  <img class="desk-brand" width="26" height="26" src="../desktop/assets/nav-mark.svg" alt="decapm">
   <div class="action-row desk-start">
     <button type="button" id="desk-layouts" aria-haspopup="dialog" aria-label="Choose workspace layout"></button>
     <button type="button" data-desk="widget" aria-label="Add widget to desk" aria-haspopup="dialog"></button>
-    <button type="button" data-desk="charts" aria-label="Browse desk charts" aria-haspopup="dialog"></button>
   </div>
   <div class="action-row desk-end">
     <button type="button" id="desk-selected" aria-haspopup="menu"></button>
     <button type="button" data-desk="right" aria-haspopup="menu" aria-label="Split active area right"></button>
     <button type="button" data-desk="bottom" aria-haspopup="menu" aria-label="Split active area below"></button>
-    <button type="button" data-desk="undo" aria-label="Undo last layout change"></button>
+    <button type="button" data-desk="undo" aria-label="Undo last layout change" aria-keyshortcuts="Meta+Z Control+Z Alt+Z"></button>
     <button type="button" data-desk="settings" aria-label="Desk settings" aria-haspopup="dialog"></button>
   </div>
 </header>
@@ -434,7 +433,7 @@ article .action-row .remove {font-weight:500}
   <div class="ui-splitter" id="chat-split" role="separator" tabindex="0" aria-controls="quote market room" aria-label="Resize markets and chat"></div>
   <aside id="room" aria-label="Trading room">
     <div class="bar">
-      <h2 class="room-title"><span aria-hidden="true"><img width="23" height="23" src="../desktop/assets/favicon-48.png" alt=""></span><button type="button" id="peer-button" aria-label="Chat connection" aria-haspopup="dialog" data-tip="Chat connection"><strong>decapm</strong><small id="peer-status">Local · Connect</small><small id="global-status" hidden></small></button></h2>
+      <h2 class="room-title"><span aria-hidden="true"><img width="23" height="23" src="../desktop/assets/nav-mark.svg" alt=""></span><button type="button" id="peer-button" aria-label="Chat connection" aria-haspopup="dialog" data-tip="Chat connection"><strong>Chat</strong><small id="peer-status">Local · Connect</small><small id="global-status" hidden></small></button></h2>
       <div class="actions">
         <button type="button" id="pop-chat" aria-label="Pop out chat"></button>
         <button class="primary" id="login">Sign in</button>
@@ -479,6 +478,29 @@ article .action-row .remove {font-weight:500}
   <p id="peer-info" role="status" hidden></p>
   <ul id="peer-roster" aria-label="Connected peers" hidden></ul>
 </div>
+<div hidden id="pump-chart" aria-labelledby="pump-chart-title">
+  <div class="bar">
+    <div><h2 id="pump-chart-title"></h2><small>Pump.fun launch pool · 1m · USD</small></div>
+    <button type="button" data-close aria-label="Close token chart">×</button>
+  </div>
+  <div class="series-body">
+    <div class="series-plot" role="img" hidden></div>
+    <output class="series-read" aria-live="polite"></output>
+    <div class="series-legend"></div>
+    <div class="launch-message" role="status"></div>
+  </div>
+  <div class="chart-tools action-row">
+    <button type="button" class="series-action" aria-label="Refresh chart" data-tip="Refresh chart"></button>
+    <a class="launch-pool" target="_blank" rel="noopener noreferrer">GeckoTerminal ↗</a>
+    <span class="launch-last"></span>
+    <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer" aria-label="Lightweight Charts by TradingView">TradingView</a>
+  </div>
+  <div class="launch-address"><small role="status"></small><div dir="ltr"></div></div>
+  <div class="action-row launch-actions">
+    <button type="button">Copy address</button>
+    <a target="_blank" rel="noopener noreferrer">Pump.fun ↗</a>
+  </div>
+</div>
 <div hidden id="widget-dialog" aria-labelledby="widget-title">
   <div class="bar"><h2 id="widget-title">Add widget</h2><button type="button" data-close aria-label="Close widgets">×</button></div>
   <div id="widget-import">
@@ -504,6 +526,11 @@ article .action-row .remove {font-weight:500}
       <button type="button" data-build="clock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Clock</button>
       <button type="button" data-build="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v12l-6 6H4zM14 21v-6h6M8 8h8M8 12h4"/></svg>Note</button>
     </div>
+  </div>
+  <div id="widget-clocks" hidden>
+    <div class="ui-field"><input type="search" id="widget-city" placeholder="Search city or time zone" aria-label="Search city or time zone" autocomplete="off" spellcheck="false"></div>
+    <p class="widget-hint" id="widget-clock-count"></p>
+    <div id="widget-zones" aria-label="Time zones" role="group"></div>
   </div>
   <div id="widget-updates" hidden>
     <p id="widget-progress" role="status"></p>
@@ -625,6 +652,8 @@ article .action-row .remove {font-weight:500}
   <div class="layout-fields">
     <label id="chat-size-field"><span class="bar"><span>Chat width</span><output></output></span><input class="ui-slider" type="range" aria-label="Chat width"></label>
     <label id="chart-size-field"><span class="bar"><span>Chart height</span><output></output></span><input class="ui-slider" type="range" aria-label="Chart height"></label>
+    <label id="widget-width-size-field" hidden><span class="bar"><span>Widget width</span><output></output></span><input class="ui-slider" type="range" aria-label="Widget width"></label>
+    <label id="widget-height-size-field" hidden><span class="bar"><span>Widget height</span><output></output></span><input class="ui-slider" type="range" aria-label="Widget height"></label>
     <label id="text-size-field"><span class="bar">Message text<output></output></span><input class="ui-slider" type="range" aria-label="Message text size" min="12" max="20"></label>
   </div>
   <button type="button" id="archive"><span>Chat backup</span><span id="app-version"></span></button>
@@ -640,6 +669,10 @@ article .action-row .remove {font-weight:500}
       <label for="choose-key">decapm key backup</label>
       <input type="file" id="key-file" accept=".json" hidden>
       <button type="button" class="ui-file" id="choose-key"><span>Choose backup file</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></button>
+    </div>
+    <div id="private-key-options" hidden>
+      <p id="private-key-caution"><strong>CAUTION</strong> decapm is a local desktop app. Key encryption and storage happen on your device. The decapm team cannot access or recover your key, reset your passphrase, or reverse wallet transactions. Use a dedicated key with no funds. To the extent allowed by law, the decapm team is not responsible for losses arising from your handling of the key or passphrase.</p>
+      <label class="ui-field">Solana private key<input id="private-key" type="password" required disabled maxlength="1024" autocomplete="off" spellcheck="false" aria-describedby="private-key-caution"></label>
     </div>
     <div class="ui-field" id="move-source" hidden>
       <label for="move-choose">Encrypted transfer file</label>

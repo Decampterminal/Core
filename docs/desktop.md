@@ -1,6 +1,6 @@
-# Afterbell Desktop 0.6.6
+# decapm Desktop 0.6.7
 
-이 테스트 빌드는 Mac과 Windows에서 작동하는 로컬 위젯 기반 트레이딩 앱입니다. 앱에는 HTML, 차트, Roboto Latin 글꼴, 기본 위젯, SQLite 실행 코드가 들어 있습니다. 별도 웹 서버와 Node.js, Python 설치가 필요 없습니다.
+decapm은 Mac과 Windows에서 작동하는 로컬 위젯 기반 트레이딩 앱입니다. 앱에는 HTML, 차트, Roboto Latin 글꼴, 기본 위젯, SQLite 실행 코드가 들어 있습니다. 별도 웹 서버와 Node.js, Python 설치가 필요 없습니다.
 
 Solana 체결 조회는 [이 기기의 RPC 설정](operations.md)을 사용합니다. 키가 없으면 공개 시세 경로로 연결하며 공급자 상태에 따라 체결 표시가 늦어질 수 있습니다. 로컬 채팅과 위젯은 Helius 키 없이도 사용할 수 있습니다.
 
@@ -8,15 +8,15 @@ Solana 체결 조회는 [이 기기의 RPC 설정](operations.md)을 사용합�
 
 | 대상 | 파일 | 사용법 |
 | --- | --- | --- |
-| Apple Silicon Mac | `Afterbell-0.6.6-macOS-arm64.zip` | ZIP을 풀고 Afterbell.app을 응용 프로그램 폴더로 옮깁니다. |
-| Intel Mac | `Afterbell-0.6.6-macOS-x64.zip` | ZIP을 풀고 Afterbell.app을 응용 프로그램 폴더로 옮깁니다. |
-| Windows x64 | `Afterbell-0.6.6-Windows-x64-Setup.exe` | 설치 프로그램을 실행한 뒤 시작 메뉴에서 Afterbell을 엽니다. |
+| Apple Silicon Mac | `decapm-0.6.7-macOS-arm64.zip` | ZIP을 풀고 decapm.app을 응용 프로그램 폴더로 옮깁니다. |
+| Intel Mac | `decapm-0.6.7-macOS-x64.zip` | ZIP을 풀고 decapm.app을 응용 프로그램 폴더로 옮깁니다. |
+| Windows x64 | `decapm-0.6.7-Windows-x64-Setup.exe` | 설치 프로그램을 실행한 뒤 시작 메뉴에서 decapm을 엽니다. |
 
-설치 전에 [0.6.6 무결성 확인표](validation-0.6.6.md#설치-파일)의 파일명과 SHA-256을 대조하세요. 해시가 다르면 해당 파일을 열지 마세요.
+설치 전에 [다운로드 페이지](https://decamp-landing.pages.dev/download)에서 같은 빌드의 파일명과 SHA-256을 대조하세요. 해시가 다르면 해당 파일을 열지 마세요.
 
-두 Mac 앱의 최소 OS 설정은 macOS 13입니다. Windows는 현재 사용자 계정의 `%LOCALAPPDATA%\Programs\Afterbell`에 설치합니다. Mac과 Windows 앱, 종목 검색 별칭과 Windows 설치 화면은 영어만 지원합니다. Windows 빌드는 en-US와 en-GB 언어팩만 포함합니다. 새 버전을 설치하기 전에 실행 중인 앱을 종료하세요.
+두 Mac 앱의 최소 OS 설정은 macOS 13입니다. Windows는 현재 사용자 계정의 `%LOCALAPPDATA%\Programs\decapm`에 설치합니다. Mac과 Windows 앱, 종목 검색 별칭과 Windows 설치 화면은 영어만 지원합니다. Windows 빌드는 en-US와 en-GB 언어팩만 포함합니다. 새 버전을 설치하기 전에 실행 중인 앱을 종료하세요.
 
-현재 파일은 테스트용입니다. Mac 앱에는 임시 서명을 적용했습니다. Apple Developer ID 서명과 공증, Windows 게시자 서명은 포함되어 있지 않습니다. OS가 실행을 차단할 수 있습니다. 정식 빌드에는 [서명과 공증 절차](signing.md)의 `npm run sign:desktop` 명령을 사용합니다.
+Mac 앱에는 임시 서명을 적용했습니다. Apple Developer ID 서명과 공증, Windows 게시자 서명은 포함되어 있지 않습니다. OS가 실행을 차단할 수 있습니다. 정식 빌드에는 [서명과 공증 절차](signing.md)의 `npm run sign:desktop` 명령을 사용합니다.
 
 ## 작업 화면 편집
 
@@ -32,19 +32,40 @@ Solana 체결 조회는 [이 기기의 RPC 설정](operations.md)을 사용합�
 | 위젯 복제 | 분할 메뉴의 **Copy**는 같은 위젯을 새 칸에 엽니다. 설치한 위젯의 업데이트는 모든 복제본에 적용됩니다. 전체 채팅은 하나만 열리며 **Move**를 누르면 위치가 바뀝니다. |
 | 앱 설정 | **Workspace → Settings** 또는 **⌘ / Ctrl + ,**에서 RPC와 API 키, 글자 크기, 백업, 배치를 관리합니다. |
 
+### Pump.fun 신규 토큰
+
+**Add widget** 또는 빈 칸의 **Choose widget**에서 **Pump.fun launches**를 고르세요. 위젯이 화면에 보일 때 [PumpPortal의 신규 토큰 스트림](https://pumpportal.fun/data-api/real-time/)을 직접 구독합니다. 여러 칸에 띄워도 연결은 하나만 사용합니다. 이 기능은 지갑 연결이나 개인 키가 필요 없습니다.
+
+최근 수신한 토큰 60개를 기기에 보관합니다. **Seen**은 이 기기에서 받은 현지 시각입니다. 위젯을 닫았거나 연결이 끊겼을 때 놓친 내역은 채워지지 않습니다. **Cap (SOL)**과 넓은 칸의 **Buy (SOL)**은 생성 시점에 수신한 시가총액과 최초 매수액입니다. 네트워크에서 확정되기 전의 정보일 수 있습니다.
+
+토큰 이름을 누르면 앱에서 1분봉 차트가 열리고 해당 토큰의 민트 주소가 클립보드에 복사됩니다. **Mint** 아이콘은 주소만 복사합니다. **Site**의 ↗ 또는 차트의 **Pump.fun ↗**을 누르면 해당 토큰의 Pump.fun 페이지로 바로 이동합니다. **Seen**은 Solana Explorer의 생성 거래를 엽니다.
+
+차트는 [GeckoTerminal](https://docs.coingecko.com/reference/pool-ohlcv-contract-address)에서 생성 당시 거래 풀의 달러 기준 가격과 거래량을 가져옵니다. 차트가 열려 있는 동안 1분마다 갱신합니다. 첫 거래가 아직 반영되지 않았거나 다른 풀로 이전한 경우 최근 가격이 표시되지 않을 수 있습니다. 목록을 일시 정지하면 해당 칸의 표시만 멈추고, 재개하면 최신 내역이 나타납니다.
+
+### DEX Screener와 GeckoTerminal 트렌딩
+
+**Add widget** 또는 빈 칸의 **Choose widget**에서 **DEX Screener trending**과 **GeckoTerminal trending**을 각각 추가할 수 있습니다. 별도 API 키나 지갑이 필요 없습니다.
+
+- **DEX Screener**의 **Trending themes**에는 전체 체인의 인기 테마와 시가총액 변동률이 표시됩니다. 테마를 누르면 해당 테마의 솔라나 토큰이 열립니다. **Top boosts**는 [DEX Screener 공개 API](https://docs.dexscreener.com/api/reference)의 유료 부스트 상위 목록에서 솔라나 토큰만 보여줍니다. 웹사이트의 토큰 트렌딩 순위와는 다릅니다.
+- **GeckoTerminal**은 [솔라나 인기 거래 풀](https://api.geckoterminal.com/docs/index.html)을 표시합니다. **5m**, **1h**, **6h**, **24h**를 선택하면 순위, 가격 변동률과 거래량이 해당 기간 기준으로 바뀝니다. 기본값은 **1h**입니다.
+
+토큰명을 누르면 민트 주소가 복사되고 선택한 풀의 1분봉 차트가 열립니다. **Mint**는 주소만 복사하고 **Site**의 ↗는 해당 서비스의 상세 페이지를 엽니다. 두 목록의 가격과 거래량은 미국 달러 기준입니다. 화면에 보이는 목록은 1분마다 갱신되며 연결이 끊기면 마지막으로 받은 목록과 수신 시각을 유지합니다.
+
 ### 영역 조작
 
 차트, 시세 목록, 체결 목록, 채팅과 위젯을 하나의 평평한 화면에서 배치합니다. 앱을 다시 열면 마지막 배치가 복원됩니다. 이전 버전에서 조절한 차트와 채팅의 비율도 유지합니다.
 
 | 원하는 동작 | 조작 |
 | --- | --- |
-| 새 영역 만들기 | 가장자리를 우클릭하고 **Left**, **Right**, **Above**, **Below** 중 하나를 선택한 뒤 표시할 항목을 고릅니다. 모서리를 안쪽으로 끌면 원하는 분할 위치를 먼저 잡을 수 있습니다. |
+| 빈 칸 만들기 | 모서리의 **+**를 누르거나 안쪽으로 끌어 놓습니다. 좌우로 끌면 좌우로, 위아래로 끌면 위아래로 나뉩니다. 빈 칸도 다시 나누거나 배치에 저장할 수 있습니다. |
+| 빈 칸 채우기 | 칸 가운데의 **Choose widget**을 누르고 위젯이나 차트를 고릅니다. 좁은 칸에서는 **+**만 표시됩니다. **Esc**로 선택을 취소하면 칸은 그대로 남습니다. |
+| 방향 선택 | 가장자리를 우클릭하고 **Left**, **Right**, **Above**, **Below** 중 하나를 고른 뒤 **Empty area** 또는 표시할 항목을 선택합니다. |
 | 두 영역의 크기 변경 | 사이의 손잡이를 끕니다. 키보드로 손잡이를 선택하면 방향키로 8px, **Shift**와 방향키로 40px씩 움직입니다. |
 | 위치 이동 및 맞교환 | 제목을 다른 영역의 가장자리에 놓아 이동합니다. 가운데에 놓으면 두 영역의 자리가 바뀝니다. |
 | 내용 바꾸기 | 영역을 우클릭하고 **Change area**를 선택합니다. 이미 열린 항목은 **Swap**으로 표시됩니다. |
 | 한 영역만 크게 보기 | 제목을 두 번 클릭하거나 **Maximize area**를 선택합니다. **Esc**로 원래 배치에 돌아갑니다. |
 | 닫기 | **Close area**를 선택하면 옆 영역이 빈자리를 채웁니다. 위젯 파일과 채팅 기록은 유지되고, 마지막 한 영역은 다른 항목으로 교체할 수 있습니다. |
-| 되돌리기 | 우클릭 메뉴의 **Undo layout change** 또는 **Alt + Z**로 이 창에서 최근 변경을 최대 24번 되돌립니다. **Layout settings → Reset layout**으로 기본 배치를 다시 엽니다. |
+| 되돌리기 | **⌘ + Z** 또는 **Ctrl + Z**로 최근 변경을 최대 24번 되돌립니다. 빈 칸을 만든 직후 위젯을 넣었다면 한 번 누르면 빈 칸으로, 한 번 더 누르면 분할 전으로 돌아갑니다. 글을 입력하는 동안에는 입력한 내용을 되돌립니다. **Alt + Z**와 우클릭 메뉴의 **Undo layout change**도 사용할 수 있습니다. |
 
 예를 들어 차트 오른쪽에 **BONK / USDC chart**, 아래에 **Trades**를 추가합니다. BONK 차트를 1시간으로 두고 주 차트에서 JUP나 PYTH를 선택해도 BONK는 그대로 유지됩니다. 종목별 차트는 기간과 확대 범위를 각각 조절합니다. 같은 종목과 기간의 시세는 하나의 데이터 원본에서 읽습니다.
 
@@ -60,7 +81,7 @@ Solana 체결 조회는 [이 기기의 RPC 설정](operations.md)을 사용합�
 
 ## 차트 찾기
 
-1. **Charts**를 누르거나 Mac은 **⌘ K**, Windows는 **Ctrl K**를 누릅니다. **Layout → Charts**나 우클릭 분할 메뉴의 **Browse charts…**에서도 엽니다. 휴대전화에서는 하단 **Markets**로 이동합니다.
+1. **Add widget → All charts**를 선택하거나 Mac에서 **⌘ K**, Windows에서 **Ctrl K**를 누릅니다. **Layout → Charts**나 우클릭 분할 메뉴의 **Browse charts…**에서도 엽니다. 휴대전화에서는 하단 **Markets**로 이동합니다.
 2. `비트코인`, `피어인덱스`, `원달러`, `NVDA`처럼 찾고 별을 눌러 **Favorites**에 저장합니다. `BTC / USDT`는 Binance, `BTC / USD`는 Coinbase, `BTC / KRW`는 Upbit 시세입니다. 116개 기본 항목 외에 `EXCHANGE:SYMBOL` 또는 Binance 현물 `ALGOUSDT`처럼 직접 입력할 수 있습니다.
 3. **Replace**, **Add right**, **Add below** 중 하나를 고릅니다. 화면에 있는 항목은 교환하거나 이동합니다. 차트 이름 옆 화살표로 해당 패널의 종목을 바꿀 수 있습니다.
 4. **Layout → Layouts**에서 비트코인과 심리 지수, 원화 비교, 암호화폐, BTC 도미넌스, 미국 ETF, 원자재, Solana 등을 선택합니다. 온라인 구성을 선택하면 해당 TradingView 위젯을 불러옵니다. **Undo layout change**로 직전 배치로 돌아옵니다.
@@ -191,9 +212,11 @@ npm run check:desktop
 `node desktop/smoke.mjs` 다음에 **설치 프로그램이 아닌 패키징된 실행 파일** 경로를 넘깁니다. 새 임시 프로필로 시작해 로컬 키, 서명 채팅, 파일과 모의 GitHub 응답을 통한 위젯 설치, JSON 내보내기, 종료 후 오프라인 복구를 확인합니다.
 
 ```sh
-node desktop/smoke.mjs desktop/dist/Afterbell-win32-x64/Afterbell.exe
-node desktop/smoke.mjs desktop/dist/Afterbell-darwin-arm64/Afterbell.app/Contents/MacOS/Afterbell
-node desktop/smoke.mjs desktop/dist/Afterbell-darwin-x64/Afterbell.app/Contents/MacOS/Afterbell
+node desktop/smoke.mjs desktop/dist/decapm-win32-x64/decapm.exe
+node desktop/smoke.mjs desktop/dist/decapm-darwin-arm64/decapm.app/Contents/MacOS/decapm
+node desktop/smoke.mjs desktop/dist/decapm-darwin-x64/decapm.app/Contents/MacOS/decapm
 ```
 
-Linux에서는 창을 열 수 있는 환경에서 `npm run build:desktop -- linux-x64`를 실행한 뒤 `node desktop/smoke.mjs desktop/dist/Afterbell-linux-x64/Afterbell`로 공통 코드를 검증할 수 있습니다. 아이콘을 수정할 때만 `npx playwright install chromium` 후 `node desktop/icons.mjs`를 실행해 SVG에서 ICO와 ICNS를 다시 생성합니다.
+Linux에서는 창을 열 수 있는 환경에서 `npm run build:desktop -- linux-x64`를 실행한 뒤 `node desktop/smoke.mjs desktop/dist/decapm-linux-x64/decapm`로 공통 코드를 검증할 수 있습니다.
+
+앱과 분리된 채팅 창은 랜딩 내비게이션과 동일한 `desktop/assets/nav-mark.svg`를 사용합니다. 로고를 바꿀 때는 이 파일을 교체하고 Chromium이 설치된 환경에서 `npm run build:icons`와 `npm run build:room`을 순서대로 실행합니다. Windows와 macOS 아이콘, 웹용 파일과 앱에 포함되는 로고가 함께 갱신됩니다.

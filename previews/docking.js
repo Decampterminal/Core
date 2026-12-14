@@ -3,7 +3,6 @@ import {hitTest} from "./area-tree.js";
 
 const editable="input,textarea,[contenteditable=true]";
 const header="[data-area]>.bar,[data-area]>.market-heading,.widget-card>.bar";
-const clamp=n=>Math.max(.15,Math.min(.85,n));
 const interactive="a,button:not(#peer-button),select,[role=button],"+editable;
 
 // The chat title also opens peer settings on click. A drag ending on the
@@ -63,7 +62,7 @@ function returnChat({heading,chat,canDrag,target,preview,action}) {
   });
 }
 
-export function enableDocking({main,options,menu,action,chat,preview,geometry,canDrag,maximize,undo,openDialog,restore}) {
+export function enableDocking({main,options,menu,action,chat,preview,geometry,canDrag,canUndo,splitCorner,maximize,undo,openDialog,restore}) {
   let drag,hover,cornerPanel;
   const coords=(x,y)=>{
     const rect=main.getBoundingClientRect();
@@ -97,7 +96,16 @@ export function enableDocking({main,options,menu,action,chat,preview,geometry,ca
     maximize(el.dataset.area);
   });
   document.addEventListener("keydown",e=>{
-    if(e.defaultPrevented || e.isComposing || hasModal() || menu.visible) return;
+    if(e.defaultPrevented || e.isComposing || menu.visible) return;
+    if((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase()==="z") {
+      const typing=e.target.isContentEditable || e.target.closest("textarea,input:not([type=range])");
+      if(!typing && canUndo(e.target)) {
+        e.preventDefault();
+        if(!e.repeat) undo();
+      }
+      return;
+    }
+    if(hasModal()) return;
     if(e.key==="Escape") {
       if(drag) cancel();
       else restore();
@@ -126,7 +134,8 @@ export function enableDocking({main,options,menu,action,chat,preview,geometry,ca
     const b=el.getBoundingClientRect();
     const dx=Math.min(Math.abs(e.clientX-b.left),Math.abs(b.right-e.clientX));
     const dy=Math.min(Math.abs(e.clientY-b.top),Math.abs(b.bottom-e.clientY));
-    if(dx<14 && dy<14) return (e.clientY<b.top+14?"top":"bottom")+"-"+(e.clientX<b.left+14?"left":"right");
+    const reach=e.pointerType==="touch"?Math.min(44,b.width/2,b.height/2):14;
+    if(dx<reach && dy<reach) return (e.clientY<b.top+b.height/2?"top":"bottom")+"-"+(e.clientX<b.left+b.width/2?"left":"right");
   }
   function clearCorner() {
     if(cornerPanel) delete cornerPanel.dataset.corner;
@@ -143,7 +152,7 @@ export function enableDocking({main,options,menu,action,chat,preview,geometry,ca
     clearCorner();
     const fromCorner=corner(panel,e);
     if(!fromCorner && !e.target.closest(header)) return;
-    const id=widgetId(e)||panel.dataset.area;
+    const id=fromCorner?panel.dataset.area:widgetId(e)||panel.dataset.area;
     drag={panel,id,x:e.clientX,y:e.clientY,fromCorner,pointer:e.pointerId};
     // Capture on the actual title. A click without movement can still
     // participate in a double-click on that title.
@@ -155,28 +164,28 @@ export function enableDocking({main,options,menu,action,chat,preview,geometry,ca
     const {clientX:x,clientY:y}=e;
     if(x<0||y<0||x>=innerWidth||y>=innerHeight) {
       preview();
-      if(drag.id==="room") return {pop:true};
+      if(!drag.fromCorner && drag.id==="room") return {pop:true};
       return;
     }
-    const hit=target(x,y,true);
-    if(!hit) return;
-    if(hit.id===drag.id) {
-      if(!drag.fromCorner) {preview();return;}
-      const r=geometry().panes.get(hit.id);
+    if(drag.fromCorner) {
+      // A corner only splits its own pane. Crossing a divider must not
+      // move the original widget or swap it with a neighboring view.
+      const r=geometry().panes.get(drag.id);
       const [px,py]=coords(x,y);
+      if(!r || px<r.x || py<r.y || px>r.x+r.w || py>r.y+r.h) {preview();return;}
       const horizontal=Math.abs(x-drag.x)>Math.abs(y-drag.y);
-      const edge=horizontal?(x>drag.x?"left":"right"):(y>drag.y?"top":"bottom");
-      const ratio=clamp(horizontal?(px-r.x)/r.w:(py-r.y)/r.h);
-      preview(hit.id,edge,ratio);
-      return {id:hit.id,edge,ratio,pick:true,x,y};
+      const [vertical,side]=drag.fromCorner.split("-");
+      return splitCorner(drag.id,horizontal?side:vertical,horizontal?px-r.x:py-r.y);
     }
+    const hit=target(x,y,true);
+    if(!hit || hit.id===drag.id) {preview();return;}
     preview(hit.id,hit.edge);
     return hit;
   }
   main.addEventListener("pointermove",e=>{
     if(!drag && e.pointerType==="mouse" && !e.buttons) {
       const panel=e.target.closest("[data-area]");
-      const at=panel && !menu.visible && canDrag() && corner(panel,e);
+      const at=panel && !e.target.closest(interactive) && !menu.visible && canDrag() && corner(panel,e);
       if(!at || panel!==cornerPanel) clearCorner();
       if(at && at!==panel.dataset.corner) {
         cornerPanel=panel;
@@ -203,14 +212,17 @@ export function enableDocking({main,options,menu,action,chat,preview,geometry,ca
   }
   main.addEventListener("pointerup",e=>{
     if(e.pointerId!==drag?.pointer) return;
-    const {moved,fromCorner,id}=drag;
+    const {moved,fromCorner,id,panel}=drag;
     const hit=moved?project(e):null;
-    if(moved) consumeTitleClick(drag.origin);
+    if(moved || fromCorner) consumeTitleClick(drag.origin);
     cancel();
+    if(fromCorner) {
+      if(!panel.isConnected || panel.hidden || (moved && !hit)) return;
+      const {edge,ratio}=hit??splitCorner(id,fromCorner);
+      return action("insert",id,"empty",edge,ratio);
+    }
     if(hit?.pop) return chat.open({x:e.screenX-100,y:e.screenY-28});
-    if(hit?.pick) return options(hit);
     if(hit) return action("place",hit.id,id,hit.edge);
-    if(!moved && fromCorner) options({...target(e.clientX,e.clientY,false),x:e.clientX,y:e.clientY});
   });
   for(const name of ["lostpointercapture","pointercancel"]) {
     main.addEventListener(name,e=>{if(e.pointerId===drag?.pointer)cancel();});

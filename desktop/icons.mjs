@@ -1,4 +1,4 @@
-// Package the supplied PNG at native sizes for the web, Windows and macOS.
+// Package the same vector used in decapm's header at each native icon size.
 import {chromium} from "playwright";
 import {readFile,writeFile} from "node:fs/promises";
 const assets=new URL("./assets/",import.meta.url);
@@ -6,19 +6,26 @@ const browser=await chromium.launch();
 const page=await browser.newPage();
 const images=new Map();
 try {
-  const src=(await readFile(new URL("mark.png",assets))).toString("base64");
-  // Keep the ring, reflection and tip in frame, using less of the black margin at tab sizes.
+  const src=(await readFile(new URL("nav-mark.svg",assets))).toString("base64");
+  // Only the OS and tab icons get a tile. The in-app mark stays transparent.
   await page.setContent(`<style>
     body {margin:0}
-    .icon {border-radius:21%;width:100vw;height:100vh;overflow:hidden;background:#000}
-    img {display:block;width:100%;height:100%;transform:scale(1.09)}
-    @media(max-width:64px){img{transform:scale(1.29)}}
-  </style><div class="icon"><img alt="" src="data:image/png;base64,${src}"></div>`);
+    .icon {
+      display:grid;place-items:center;border-radius:21%;width:100vw;height:100vh;
+      background:
+        radial-gradient(ellipse 90% 78% at 14% -10%,#ffffff30,transparent 78%),
+        linear-gradient(145deg,#434343 0%,#232323 38%,#101010 70%,#030303 100%);
+      box-shadow:inset 0 0 0 .45vmin #ffffff1c;
+    }
+    img {width:76vmin;height:76vmin}
+    @media(max-width:64px){img{width:87.5vmin;height:87.5vmin}}
+  </style><div class="icon"><img alt="" src="data:image/svg+xml;base64,${src}"></div>`);
   await page.locator("img").evaluate(img=>img.decode());
   for (const size of [16,24,32,48,64,128,192,256,512,1024]) {
     await page.setViewportSize({width:size,height:size});
     images.set(size,await page.screenshot({omitBackground:true}));
   }
+  await writeFile(new URL("mark.png",assets),images.get(1024));
   await page.setViewportSize({width:180,height:180});
   await page.addStyleTag({content:".icon{border-radius:0}"});
   await writeFile(new URL("apple-touch-icon.png",assets),await page.screenshot());

@@ -62,7 +62,7 @@ export function chatWindow({change,notify}) {
       next.opener=null;
       doc.title="decapm · Chat";
       doc.documentElement.lang=document.documentElement.lang;
-      for(const node of document.head.querySelectorAll("style,link[rel=stylesheet],meta[name=viewport]")) {
+      for(const node of document.head.querySelectorAll("style,link[rel=stylesheet],link[rel=icon],meta[name=viewport]")) {
         doc.head.append(node.cloneNode(true));
       }
       doc.body.className="floating-chat";

@@ -75,6 +75,7 @@ test("two independent desktops verify a shared post once, open its ticker, and m
     const a=await openLocal(page),b=await openLocal(recipient);
     await login(page);await expect(page.locator("#modal")).toBeHidden();
     await join(page);await join(recipient);
+    await page.clock.setFixedTime(new Date());
     const text="Watching $ETH, $AAPL and $VIX";
     await send(page,text);
     const note=a.sent[0];
@@ -89,7 +90,11 @@ test("two independent desktops verify a shared post once, open its ticker, and m
     await expect(recipient.locator("#message-verification")).toContainText("Schnorr");
     await recipient.getByRole("button",{name:"Mute",exact:true}).click();
     await expect(recipient.locator(feed)).toHaveCount(0);
-    await send(page,"second post");
+    await page.locator(draft).fill("second post");
+    await page.locator(button).click();
+    // Public posts with the same timestamp are ordered by event ID.
+    await expect(page.locator(feed).getByText("second post",{exact:true})).toHaveCount(1);
+    await expect.poll(()=>a.sent.length).toBe(4);
     b.links[0].deliver(a.sent[2]);
     expect(b.sent).toHaveLength(0);
     await recipient.locator("#global-chat").click();

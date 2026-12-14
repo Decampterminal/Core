@@ -7,6 +7,6 @@
     { "type": "quote", "symbol": "JUP" },
     { "type": "quote", "symbol": "BONK" },
     { "type": "quote", "symbol": "PYTH" },
-    { "type": "text", "text": "Prices and volume are denominated in USDC." }
+    { "type": "text", "text": "Use + to add a ticker. Select a pair to change it." }
   ]
 }
