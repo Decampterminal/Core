@@ -10,7 +10,7 @@
 
 지갑 선택 목록에는 연결과 Solana 메시지 서명을 제공하는 Wallet Standard 공급자가 나타납니다. 데스크톱 앱에 브라우저 확장 지갑을 자동으로 설치하거나 연결하지 않습니다. 호환 공급자가 없는 환경에서는 **Create a chat key**나 **Import a key backup**을 사용합니다.
 
-`npm run check:chat`은 서명한 메시지와 삭제, 세션 만료, 계정 변경, 재시작 후 검증을 검사합니다. `npm run check:ui -- tests/wallet.spec.js`는 테스트 지갑과 격리된 릴레이를 사용해 두 개의 데스크톱 화면에서 전송·수신을 검사합니다. [유료 원장 연결](../protocol/README.md#지갑-로그인과-메시지-서명)은 별도 모델입니다.
+`npm run check:chat`은 서명한 메시지와 삭제, 세션 만료, 계정 변경, 재시작 후 검증을 검사합니다. `npm run check:ui -- tests/wallet.spec.js`는 테스트 지갑과 격리된 릴레이를 사용해 두 개의 데스크톱 화면에서 전송·수신을 검사합니다. [유료 원장 연결](../protocol/README.md#wallet-sign-in-and-message-signing)은 별도 모델입니다.
 
 ## 전체 채팅
 

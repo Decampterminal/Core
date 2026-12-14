@@ -11,15 +11,15 @@
 
 Afterbell은 Mac과 Windows에서 실행하는 **로컬 위젯 트레이딩 앱**입니다. 비트코인, 공포·탐욕 지수, 주식, 지수, 환율, 원자재와 Solana 체결 차트를 원하는 위치에 배치합니다. 전체 채팅방 한 곳에서 티커와 포지션을 공유하거나 로컬 기록을 선택한 상대와 직접 동기화할 수 있습니다.
 
-**[토큰 충전과 1,000건 보관 프로토콜](protocol/README.md)** 은 실제 자금과 분리한 실행 모델입니다. [Solana 지갑 로그인과 메시지 서명](protocol/README.md#지갑-로그인과-메시지-서명)을 지원합니다. [WAL 준비금 배정](protocol/README.md#wal-준비금-발급-조건)을 검증한 충전만 승인하며 [같은 입금의 중복 충전](protocol/README.md#입금-중복-처리-방지)을 차단합니다. [메시지마다 고유 전송권](protocol/README.md#메시지별-전송권-사용)을 배정하고 [같은 작성 요청을 재전송할 때 중복 차감](protocol/README.md#재전송과-중복-차감-방지)을 막습니다. [업로드 등록 전 삭제](protocol/README.md#업로드-전-삭제와-크레딧)는 작성자만 할 수 있고 사용한 크레딧은 환급되지 않습니다. 전송 대기열과 [지갑별 충전량·사용량·잔액](protocol/README.md#지갑별-크레딧-조회)을 SQLite에서 복구할 수 있습니다. `npm run check:protocol`으로 검사합니다. 실제 자동 스왑, 온체인 정산과 Walrus 업로드는 아직 연결하지 않았습니다. 기존 Python API와 다중 서버 화면은 별도 데모입니다.
+**[토큰 충전과 1,000건 보관 프로토콜](protocol/README.md)** 은 실제 자금과 분리한 실행 모델입니다. [Solana 지갑 로그인과 메시지 서명](protocol/README.md#wallet-sign-in-and-message-signing)을 지원합니다. [WAL 준비금 배정](protocol/README.md#wal-reserve-requirements)을 검증한 충전만 승인하며 [같은 입금의 중복 충전](protocol/README.md#deposit-deduplication)을 차단합니다. [메시지마다 고유 전송권](protocol/README.md#posting-tickets)을 배정하고 [같은 작성 요청을 재전송할 때 중복 차감](protocol/README.md#retrying-posts-without-double-charges)을 막습니다. [업로드 등록 전 삭제](protocol/README.md#deletion-before-registration)는 작성자만 할 수 있고 사용한 크레딧은 환급되지 않습니다. 전송 대기열과 [지갑별 충전량·사용량·잔액](protocol/README.md#wallet-credit-queries)을 SQLite에서 복구할 수 있습니다. `npm run check:protocol`으로 검사합니다. 실제 자동 스왑, 온체인 정산과 Walrus 업로드는 아직 연결하지 않았습니다. 기존 Python API와 다중 서버 화면은 별도 데모입니다.
 
-[크레딧 발급과 차감 규칙](protocol/README.md#크레딧-발급과-차감-규칙)은 Node.js 24에서 `npm run demo:credits`로 확인할 수 있습니다. 임시 SQLite 원장에서 입금 검증, 예약, 전송 확정, 재전송, 삭제와 재시작에 따른 잔액을 보여줍니다.
+[크레딧 발급과 차감 규칙](protocol/README.md#credit-issuance-and-spending)은 Node.js 24에서 `npm run demo:credits`로 확인할 수 있습니다. 임시 SQLite 원장에서 입금 검증, 예약, 전송 확정, 재전송, 삭제와 재시작에 따른 잔액을 보여줍니다.
 
-[중복 결제 방지](protocol/README.md#중복-결제-방지)는 `npm run demo:payments`로 재현할 수 있습니다. 같은 충전 요청 10건, 1,000건 묶음 재등록과 보상 응답 유실 후 재시작을 로컬에서 검사합니다.
+[중복 결제 방지](protocol/README.md#preventing-duplicate-payments)는 `npm run demo:payments`로 재현할 수 있습니다. 같은 충전 요청 10건, 1,000건 묶음 재등록과 보상 응답 유실 후 재시작을 로컬에서 검사합니다.
 
-[1,000건 묶음 생성과 검증](protocol/README.md#묶음-생성과-검증)은 `npm run demo:batches`로 실행합니다. 등록 전 삭제에 따른 재구성과 위변조 검사를 확인하고 테스트용 공개 키가 포함된 묶음 파일을 내보낼 수 있습니다.
+[1,000건 묶음 생성과 검증](protocol/README.md#building-and-verifying-batches)은 `npm run demo:batches`로 실행합니다. 등록 전 삭제에 따른 재구성과 위변조 검사를 확인하고 테스트용 공개 키가 포함된 묶음 파일을 내보낼 수 있습니다.
 
-[WAL 금고 정산](protocol/README.md#wal-금고-정산)은 `npm run demo:vault`로 확인합니다. 저장비, 실행자 보상, 잔여 예산과 지급 응답 유실 후 복구를 로컬에서 재현합니다.
+[WAL 금고 정산](protocol/README.md#wal-vault-settlement)은 `npm run demo:vault`로 확인합니다. 저장비, 실행자 보상, 잔여 예산과 지급 응답 유실 후 복구를 로컬에서 재현합니다.
 
 ## 0.6.6 출시 후보
 
