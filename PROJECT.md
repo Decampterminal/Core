@@ -21,6 +21,10 @@ Afterbell은 Mac과 Windows에서 실행하는 **로컬 위젯 트레이딩 앱*
 
 [WAL 금고 정산](protocol/README.md#wal-vault-settlement)은 `npm run demo:vault`로 확인합니다. 저장비, 실행자 보상, 잔여 예산과 지급 응답 유실 후 복구를 로컬에서 재현합니다.
 
+## Telegram 데스크톱 위젯
+
+**Add widget → Telegram**에서 기존 계정으로 로그인해 최근 대화를 읽을 수 있습니다. [앱 키 설정과 로그인 방법](docs/telegram.md)을 참고하세요.
+
 ## 0.6.6 출시 후보
 
 - 상단의 배치 이름을 눌러 기본 배치 10개를 미리 보고 선택하세요. **Trader desk**는 BTC, 공포·탐욕 지수, 관심 목록, 시장 요약, 세계 시계, 채팅을 각각 독립된 칸에 엽니다. **Single chart**에서 빈틈없이 한 칸씩 구성할 수도 있습니다.

@@ -1,0 +1,14 @@
+.telegram-panel,.telegram-feed,.telegram-panel form {display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+.telegram-panel {flex:1;overflow:auto;padding:0 10px;overflow-wrap:anywhere}
+.telegram-panel .action-row {display:flex;gap:4px}
+.telegram-panel button,.telegram-panel input {min-height:44px;min-width:0;padding:6px 10px;background:#202024;color:#fafafa;border:1px solid #39393e;border-radius:8px;font:inherit;white-space:normal;overflow-wrap:anywhere}
+.telegram-panel button:hover {background:#313136}
+.telegram-panel .action-row button {flex:1;padding:4px}
+.telegram-panel input {display:block;width:100%;box-sizing:border-box;margin-top:6px}
+.telegram-panel p,.telegram-panel h3 {margin:0;line-height:1.45;white-space:pre-wrap}
+.telegram-panel p:empty {display:none}
+.telegram-feed {overflow:auto;flex:1;min-height:90px}
+.telegram-feed>* {flex:none}
+.telegram-feed>button {text-align:left}
+.telegram-feed article {padding:8px 0;border-bottom:1px solid #343438}
+.telegram-feed time {display:block;font-size:.85em;color:#b6b6bd;margin:3px 0}

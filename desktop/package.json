@@ -9,12 +9,17 @@
   "scripts": {
     "build": "node build.mjs",
     "sign": "node build.mjs --signed",
-    "test": "node --test icons.test.mjs policy.test.mjs series.test.mjs layout.test.mjs connection.test.mjs signing.test.mjs device-install.test.mjs verify-landing.test.mjs"
+    "test": "node --test telegram.test.mjs icons.test.mjs policy.test.mjs series.test.mjs layout.test.mjs connection.test.mjs signing.test.mjs device-install.test.mjs verify-landing.test.mjs"
   },
   "devDependencies": {
     "@electron/asar": "4.3.4",
     "@electron/osx-sign": "2.7.2",
     "@electron/packager": "20.3.1",
-    "plist": "3.1.1"
+    "plist": "3.1.1",
+    "tar": "8.1.8"
+  },
+  "dependencies": {
+    "prebuilt-tdlib": "0.1008071.0",
+    "tdl": "8.1.0"
   }
 }

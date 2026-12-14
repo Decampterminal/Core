@@ -14,6 +14,7 @@ import {enableDocking} from "./docking.js";
 const $=id=>document.getElementById(id);
 const key="afterbell-areas-v1";
 const modes=["desktop","portrait","landscape"];
+import {mountTelegram} from "./telegram.js";
 const titles=new Map([["quote","Chart"],["market","Markets"],["room","Chat"],["trades","Trades"],["widgets","Widget library"],["empty","Empty area"]]);
 const initialDesk=mode=>mode==="desktop" && innerWidth>=1120?marketDesk(mode):initialTree(mode);
 const instrument=id=>lookup(areaSource(id));
@@ -64,6 +65,7 @@ export function installLayout({widgets,trades,settings,charts,series},onVisible)
   const main=document.querySelector("main"),room=$("room"),feed=$("feed");
   const dialog=createModal($("layout-dialog"));
   const prefs=defaults(),history=new Map();
+  let detachTelegram;
   const panes=new Map([["quote",$("quote")],["market",$("market")],["room",room]]);
   const marker=document.createElement("div");
   marker.id="area-preview";
@@ -87,6 +89,7 @@ export function installLayout({widgets,trades,settings,charts,series},onVisible)
   }});
   function catalog(which=mode,source=prefs[which].tree) {
     const result=new Map(titles);
+    if(__DESKTOP__ && window.afterbellTelegram && which==="desktop") result.set("telegram","Telegram");
     if(which!=="desktop") result.delete("room");
     for(const id of quick) result.set(id,lookup(id).symbol);
     for(const [id,{manifest}] of widgets.catalog()) result.set(id,manifest.name);
@@ -258,7 +261,7 @@ export function installLayout({widgets,trades,settings,charts,series},onVisible)
     }
     if(!ids.includes(target)) target=ids.find(instrument)??ids.find(id=>id==="quote")??ids[0];
     if(isEmptyArea(target) && !edge) return insert(target,item.id,null);
-    if(!direct && ["market","room","trades","widgets"].includes(target) && !edge)
+    if(!direct && ["market","room","trades","widgets","telegram"].includes(target) && !edge)
       edge=mode==="portrait"?"top":"left";
     if(areaSource(target)===item.id) {
       if(edge) insert(target,item.id,edge,ratio);
@@ -579,6 +582,12 @@ export function installLayout({widgets,trades,settings,charts,series},onVisible)
     }
     const tradesHost=ids.has("trades")?panes.get("trades"):null;
     const widgetHost=ids.has("widgets")?panes.get("widgets"):null;
+    if(__DESKTOP__ && visible.has("telegram")) {
+      detachTelegram??=mountTelegram(panes.get("telegram"),window.afterbellTelegram);
+    } else if(detachTelegram) {
+      detachTelegram();
+      detachTelegram=null;
+    }
     trades.dock(tradesHost);
     if(!widgetHost && $("widget-switch").hidden && $("market").classList.contains("show-trades")) $("trades-toggle").click();
     widgets.dock(widgetHost,panels);
@@ -632,7 +641,7 @@ export function installLayout({widgets,trades,settings,charts,series},onVisible)
       const size={
         quote:[mobile?Math.min(width,side?250:284):300,mobile?(side?245:px("chart-min")):282],
         room:[mobile?width:308,mobile?height:322],market:[Math.min(width,258),side?157:178],
-        trades:[Math.min(width,242),155],widgets:[Math.min(width,244),150]
+        telegram:[Math.min(width,260),240],trades:[Math.min(width,242),155],widgets:[Math.min(width,244),150]
       }[id];
       return {w:size[0],h:size[1]};
     };

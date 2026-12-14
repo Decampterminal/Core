@@ -1,3 +1,4 @@
+import {stageTelegram} from "./telegram-runtime.mjs";
 import {packager} from "@electron/packager";
 import plist from "plist";
 import {listPackage,extractFile,getRawHeader} from "@electron/asar";
@@ -33,15 +34,18 @@ export async function packageApp(target,out=output) {
   const room=await readFile(html,"utf8");
   checkDesktopRoom(room,version);
   const dir=await mkdtemp(join(tmpdir(),"afterbell-stage-"));
+  const native=await mkdtemp(join(tmpdir(),"decapm-native-"));
   try {
+    await stageTelegram(target,join(native,"telegram"));
     await writeFile(join(dir,"package.json"),JSON.stringify({
       name:"decapm",productName:"decapm",main:"main.cjs",version
     }));
     const runtime=["main.cjs","market.cjs","connection.cjs","connection-store.cjs","rpc.cjs","network.json","pools.json",
-      "policy.cjs","chart-frame.cjs","workspace-menu.cjs","preload.cjs"];
+      "policy.cjs","chart-frame.cjs","workspace-menu.cjs","telegram.cjs","preload.cjs"];
     for (const src of runtime) await copyFile(join(here,src),join(dir,src));
     await copyFile(html,join(dir,"room.html"));
     const [folder]=await packager({
+      extraResource:[join(native,"telegram")],
       dir,name:"decapm",out,platform,arch,overwrite:true,asar:true,prune:false,
       icon:platform==="linux"?undefined:join(here,"assets/mark"),
       electronVersion,electronZipDir,appVersion:version,appBundleId:"app.afterbell.desktop",
@@ -69,5 +73,5 @@ export async function packageApp(target,out=output) {
     assert.deepEqual(listPackage(asar).map(f=>f.slice(1)).sort(),[...runtime,"package.json","room.html"].sort());
     assert.deepEqual(extractFile(asar,"room.html"),await readFile(html));
     return folder;
-  } finally {await rm(dir,{force:true,recursive:true});}
+  } finally {await rm(native,{force:true,recursive:true});await rm(dir,{force:true,recursive:true});}
 }

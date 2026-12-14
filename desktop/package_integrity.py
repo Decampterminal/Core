@@ -6,7 +6,7 @@ import stat
 import struct
 
 TARGETS = ("macOS-arm64.zip", "macOS-x64.zip", "Windows-x64-Setup.exe")
-RUNTIME = ("room.html", "policy.cjs", "chart-frame.cjs", "workspace-menu.cjs", "main.cjs", "market.cjs", "pools.json",
+RUNTIME = ("room.html", "policy.cjs", "chart-frame.cjs", "workspace-menu.cjs", "telegram.cjs", "main.cjs", "market.cjs", "pools.json",
            "preload.cjs", "connection.cjs", "connection-store.cjs", "rpc.cjs", "network.json")
 
 
