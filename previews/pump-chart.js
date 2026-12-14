@@ -1,4 +1,5 @@
 import {createModal} from "../frontend/ui.js";
+import {tokenAvatar} from "./token-avatar.js";
 import {parseCandles} from "./candles.js";
 import {createSeriesPlot} from "./series-plot.js";
 import {icon} from "./series-library.js";
@@ -94,10 +95,12 @@ export function pumpChart() {
   refresh.innerHTML=icon("reload");
   refresh.onclick=()=>update(current);
   find(".launch-actions button").onclick=()=>copy(current);
-  return ({mint,symbol,name,pool},href,source="Pump.fun")=>{
+  return (item,href,source="Pump.fun")=>{
+    const {mint,symbol,name,pool}=item;
     const controller=new AbortController();
     const view=current={mint,symbol,source,controller,signal:controller.signal,pool:pool??launchPool(mint)};
     find("h2").textContent=name?symbol+" · "+name:symbol;
+    tokenAvatar(find(".bar>div"),item);
     find(".bar small").textContent=(pool?"Solana pool":"Pump.fun launch pool")+" · 1m · USD";
     find(".launch-address div").textContent=mint;
     find(".launch-actions a").href=href;

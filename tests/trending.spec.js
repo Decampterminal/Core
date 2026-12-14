@@ -8,7 +8,7 @@ const addr=n=>bs58.encode(new Uint8Array(32).fill(n));
 const mint=addr(1),pool=addr(2);
 const dexApi="https://api.dexscreener.com/",geckoApi="https://api.geckoterminal.com/api/v2/networks/solana/";
 const geckoSite="https://www.geckoterminal.com/solana/pools/"+pool;
-const theme={name:"Animals",slug:"internet-animals",tokenCount:21,marketCap:500000,marketCapChange:{h1:4},liquidity:45000};
+const theme={name:"Animals",slug:"internet-animals",icon:{type:"emoji",value:"🐈"},tokenCount:21,marketCap:500000,marketCapChange:{h1:4},liquidity:45000};
 const pair={chainId:"solana",pairAddress:pool,baseToken:{symbol:"SAMPLE",address:mint,name:"Sample token"},
   priceUsd:"0.004",priceChange:{h1:-5.25},volume:{h1:310},liquidity:{usd:25000},url:"https://untrusted.example/"};
 const info={type:"token",id:"solana_"+mint,attributes:{address:mint,symbol:"COIN",name:"Coin",image_url:pair.url}};
@@ -52,6 +52,35 @@ async function fixture(page,tree) {
   return state;
 }
 
+test("only provider logos appear in the rankings and selected token's chart",async({page})=>{
+  const state=await fixture(page,{axis:"y",a:dex,b:gecko});
+  const cdn="https://cdn.dexscreener.com/cms/images/",id="a1BCd3FgHiJkLmNo";
+  const token="https://coin-images.coingecko.com/coins/images/34188/large/jup.png?123";
+  const received=[];
+  await page.route(/^https:\/\/(coin-images\.coingecko\.com|cdn\.dexscreener\.com)\//,route=>{
+    received.push(route.request().url());
+    return route.fulfill({path:"frontend/tickers/jup.png",contentType:"image/png"});
+  });
+  await page.route(geckoApi+"trending_pools**",route=>route.fulfill({json:{data:[data],
+    included:[{...info,attributes:{...info.attributes,image_url:token}}]}}));
+  await page.route(dexApi+"metas/meta/v1/"+theme.slug,route=>route.fulfill({json:{slug:theme.slug,
+    pairs:[{...pair,info:{imageUrl:cdn+id+"?width=800&height=800"}}]}}));
+  await page.goto(desk);
+  await panel(page,dex).locator(".rank-open").click();
+  await expect(page.locator(".ranking-row .token-avatar.loaded img")).toHaveCount(2);
+  expect(received).toContain(token);
+  expect(received).toContain(cdn+id+"?width=64&height=64&quality=85&format=auto");
+  await panel(page,gecko).locator(".rank-open").click();
+  await expect(page.locator("#pump-chart .token-avatar.loaded img")).toHaveAttribute("src",token);
+  await page.keyboard.press("Escape");
+  await panel(page,dex).getByRole("button",{name:"Top boosts"}).click();
+  await expect(panel(page,dex).locator(".rank-open small")).toHaveText("50 boosts");
+  await expect(panel(page,dex).locator(".token-avatar")).toHaveAttribute("data-initial","S");
+  await expect(panel(page,dex).locator(".token-avatar img")).toHaveCount(0);
+  expect(state.calls.every(url=>!url.includes("untrusted"))).toBe(true);
+  expect(state.errors).toEqual([]);
+});
+
 test("both rankings are standalone widgets and load only when placed",async({page})=>{
   const state=await fixture(page);
   await page.goto(desk);
@@ -79,6 +108,7 @@ test("DEX themes drill into Solana pairs, boosts preserve their own ranking, and
   await expect(row).toHaveCount(1);
   await expect(row.locator(".rank-site")).toHaveAttribute("href","https://dexscreener.com/metas/"+theme.slug);
   await expect(row.locator(".rank-change")).toHaveText("+4.00%");
+  await expect(row.locator(".token-avatar")).toHaveAttribute("data-initial","🐈");
   await row.locator(".rank-open").click();
   await expect(row.locator("b")).toHaveText("SAMPLE");
   await expect(row.locator(".rank-site")).toHaveAttribute("href","https://dexscreener.com/solana/"+pool);

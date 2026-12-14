@@ -88,9 +88,13 @@ test("only the built room is accessible via the app protocol",async()=>{
   assert.match(csp,/default-src 'none'/);
   assert.deepEqual(csp.split(/[;\s]+/).filter(url=>url.includes("pump")),["wss://pumpportal.fun/api/data"]);
   assert.deepEqual(csp.split(/[;\s]+/).filter(url=>url.includes("dexscreener")),[
+    "https://cdn.dexscreener.com/cms/images/",
     "https://api.dexscreener.com/metas/trending/v1","https://api.dexscreener.com/metas/meta/v1/",
     "https://api.dexscreener.com/token-boosts/top/v1","https://api.dexscreener.com/tokens/v1/solana/"
   ]);
+  assert.equal(csp.split("; ").find(d=>d.startsWith("img-src ")),
+    "img-src data: https://cdn.dexscreener.com/cms/images/ https://assets.geckoterminal.com https://coin-images.coingecko.com/coins/images/");
+  assert.match(csp,/connect-src [^;]+https:\/\/ipfs\.filebase\.io\/ipfs\/ https:\/\/gateway\.pinata\.cloud\/ipfs\//);
   for(const url of [home+"?file=a",home+"/../main.cjs","afterbell://other/index.html","file:///index.html"]) {
     assert.equal(handler(new Request(url)).status,404);
   }

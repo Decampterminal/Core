@@ -82,6 +82,39 @@ test("the Pump.fun widget subscribes only on placement and shows valid launches 
   expect(source.errors).toEqual([]);
 });
 
+test("launch logos use bounded IPFS downloads, reuse the thumbnail and ignore arbitrary hosts",async({page})=>{
+  const source=await fixture(page,true);
+  const metadata="b"+"a".repeat(58),image="Qm"+"A".repeat(44),bad="b"+"c".repeat(58),large="b"+"d".repeat(58);
+  const calls=[];
+  await page.route(/^https:\/\/(ipfs\.filebase\.io|gateway\.pinata\.cloud)\/ipfs\//,route=>{
+    const key=route.request().url().split("/").at(-1);
+    calls.push(key);
+    if(key===metadata && calls.length===1) return route.fulfill({status:429,body:""});
+    if(key===metadata) return route.fulfill({json:{image:"ipfs://"+image}});
+    if(key===image) return route.fulfill({path:"frontend/tickers/jup.png",contentType:"image/png"});
+    if(key===bad) return route.fulfill({json:{image:"https://untrusted.example/"+image}});
+    return route.fulfill({json:{image:"ipfs://Qm"+"B".repeat(44),description:"x".repeat(34000)}});
+  });
+  await page.goto(desktop);
+  const socket=await source.ready();
+  socket.send({...entry(1),uri:"https://ipfs.io/ipfs/"+metadata});
+  const logo=page.locator(".launch-token .token-avatar.loaded img");
+  await expect(logo).toHaveAttribute("src",/^data:image\/webp/);
+  expect(await logo.evaluate(img=>img.naturalWidth)).toBe(64);
+  await page.locator(".launch-token").click();
+  await expect(page.locator("#pump-chart .token-avatar.loaded img")).toBeVisible();
+  await page.keyboard.press("Escape");
+  expect(calls).toEqual([metadata,metadata,image]);
+  socket.send({...entry(2),uri:"ipfs://"+bad});
+  socket.send({...entry(3),uri:"ipfs://"+large});
+  await expect.poll(()=>calls.length).toBe(5);
+  await expect(page.locator(".launch-token .token-avatar")).toHaveCount(3);
+  await expect(logo).toHaveCount(1);
+  expect(source.metadata).toEqual([]);
+  expect(calls.slice(3).sort()).toEqual([bad,large]);
+  expect(source.errors).toEqual([]);
+});
+
 test("token opens its launch pool chart, copies the mint and links to the same token on Pump.fun",async({page})=>{
   const source=await fixture(page,true);
   const requests=[];

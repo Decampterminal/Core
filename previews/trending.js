@@ -1,6 +1,7 @@
 import {areaSource} from "./area-tree.js";
 import {icon} from "./series-library.js";
 import {rankingFeeds} from "./trending-data.js";
+import {tokenAvatar} from "./token-avatar.js";
 
 const dex="widget:dexscreener:trending",gecko="widget:geckoterminal:trending";
 export const trendingAreas=new Map([[dex,"DEX Screener trending"],[gecko,"GeckoTerminal trending"]]);
@@ -91,7 +92,7 @@ function rankingView(root,id,feeds,notify,openChart) {
     const title=item.slug?item.name:item.symbol;
     rank.textContent=index+1;
     button.firstChild.textContent=title;
-    button.lastChild.textContent=item.slug?item.count===null?"":compact.format(item.count)+" tokens":
+    button.querySelector("small").textContent=item.slug?item.count===null?"":compact.format(item.count)+" tokens":
       item.boosts?compact.format(item.boosts)+" boosts":item.pair||item.name;
     button.title=item.slug?"Show Solana pairs · "+title:"Open chart and copy mint · "+title+" · "+item.mint;
     button.setAttribute("aria-label",button.title);
@@ -101,6 +102,7 @@ function rankingView(root,id,feeds,notify,openChart) {
     change.className="rank-change"+(item.change>0?" gain":item.change<0?" loss":"");
     volume.textContent=item.slug?item.count===null?"—":compact.format(item.count):money(item.volume);
     liquidity.textContent=money(item.liquidity);
+    tokenAvatar(button,item);
     if(!item.slug) {
       copy.title="Copy mint · "+item.mint;
       copy.setAttribute("aria-label",copy.title);

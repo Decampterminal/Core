@@ -1,26 +1,26 @@
 {
-  "version": "0.6.7",
+  "version": "0.6.8",
   "files": [
     {
       "target": "macOS-arm64.zip",
       "platform": "macOS",
       "cpu": "Apple silicon",
-      "size": 121667214,
-      "sha256": "44abe409ece445e46ccc2560991c8412972de982f8082cb3776dd1e9561e8b0f"
+      "size": 121669034,
+      "sha256": "3b09c22dd9978f4c854c06ef36515e7ed1b49703aefa631fc4b49bf55951f20b"
     },
     {
       "target": "macOS-x64.zip",
       "platform": "macOS",
       "cpu": "Intel",
-      "size": 127786573,
-      "sha256": "d031be79997f19807f8416f6f0940786324ce292abeac26b931411975e0c7d8e"
+      "size": 127788385,
+      "sha256": "52886b0f4b546eabd7a6f2983e801a06b1ca364410d7365d3ddd63e216846f9f"
     },
     {
       "target": "Windows-x64-Setup.exe",
       "platform": "Windows",
       "cpu": "x64",
-      "size": 146572964,
-      "sha256": "b25cdd32eaa466407af77971275cd3ca027c01af1673ab4d41612ac99bfd9e52"
+      "size": 146574767,
+      "sha256": "dd2894660e3cded760d790cffaedcd1e3667637913a4b57ee677e9e57eb1440d"
     }
   ]
 }

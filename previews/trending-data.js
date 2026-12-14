@@ -1,4 +1,5 @@
 import bs58 from "bs58";
+import {dexLogo,geckoLogo} from "./token-avatar.js";
 
 const dex="https://api.dexscreener.com/";
 const gecko="https://api.geckoterminal.com/api/v2/networks/solana/trending_pools";
@@ -15,12 +16,14 @@ async function request(url,signal) {
   return response.json();
 }
 
-// All outgoing links are constructed locally. Ignore response URLs, images and descriptions.
+// Construct site links locally. Token images use only the provider's CDN.
 function themes(list) {
   const result=new Map();
   for(const item of list) {
     if(!slug(item?.slug) || !clean(item.name)) continue;
-    result.set(item.slug,{slug:item.slug,name:clean(item.name),count:positive(item.tokenCount),
+    const glyph=item.icon?.type==="emoji"?clean(item.icon.value):"";
+    const emoji=/^\p{Extended_Pictographic}[\p{Extended_Pictographic}\uFE0F\p{Emoji_Modifier}]{0,6}$/u.test(glyph)?glyph:"";
+    result.set(item.slug,{slug:item.slug,name:clean(item.name),emoji,count:positive(item.tokenCount),
       cap:positive(item.marketCap),change:value(item.marketCapChange?.h1),liquidity:positive(item.liquidity),
       href:"https://dexscreener.com/metas/"+item.slug});
   }
@@ -38,7 +41,7 @@ function dexPairs(pairs) {
     if(result.has(mint) && result.get(mint).liquidity>=liquidity) continue;
     result.set(mint,{pool,mint,symbol:clean(token.symbol).slice(0,24)||mint.slice(0,8),name:clean(token.name),
       price:positive(pair.priceUsd),change:value(pair.priceChange?.h1),volume:positive(pair.volume?.h1),liquidity,
-      href:"https://dexscreener.com/solana/"+pool});
+      logo:dexLogo(pair.info?.imageUrl),href:"https://dexscreener.com/solana/"+pool});
   }
   return result;
 }
@@ -48,12 +51,15 @@ async function boosted(signal) {
   const boosts=new Map();
   for(const item of list) {
     if(item?.chainId==="solana" && address(item.tokenAddress) && positive(item.totalAmount)>0)
-      boosts.set(item.tokenAddress,+item.totalAmount);
+      boosts.set(item.tokenAddress,{amount:+item.totalAmount,logo:dexLogo(item.icon)});
     if(boosts.size===30) break;
   }
   if(!boosts.size) return [];
   const pairs=dexPairs(await request(dex+"tokens/v1/solana/"+[...boosts.keys()].join(","),signal));
-  return [...boosts].filter(([mint])=>pairs.has(mint)).map(([mint,amount])=>({...pairs.get(mint),boosts:amount}));
+  return [...boosts].filter(([mint])=>pairs.has(mint)).map(([mint,boost])=>{
+    const pair=pairs.get(mint);
+    return {...pair,boosts:boost.amount,logo:pair.logo??boost.logo};
+  });
 }
 
 function pools(json,period) {
@@ -68,7 +74,7 @@ function pools(json,period) {
     const token=tokens.get(row?.relationships?.base_token?.data?.id);
     if(row?.type!=="pool" || !token || !address(pool) || row.id!=="solana_"+pool) continue;
     result.set(pool,{pool,mint:token.address,symbol:clean(token.symbol).slice(0,24)||token.address.slice(0,8),
-      name:clean(token.name),pair:clean(a.name),price:positive(a.base_token_price_usd),
+      name:clean(token.name),logo:geckoLogo(token.image_url),pair:clean(a.name),price:positive(a.base_token_price_usd),
       change:value(a.price_change_percentage?.[period]),volume:positive(a.volume_usd?.[period]),
       liquidity:positive(a.reserve_in_usd),href:"https://www.geckoterminal.com/solana/pools/"+pool});
   }

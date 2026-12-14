@@ -1,4 +1,5 @@
 import bs58 from "bs58";
+import {ipfsId} from "./token-avatar.js";
 
 const url="wss://pumpportal.fun/api/data",storage="afterbell-pump-launches-v1",limit=60;
 const key=(s,bytes)=>typeof s==="string" && /^[1-9A-HJ-NP-Za-km-z]{32,88}$/.test(s) &&
@@ -10,12 +11,12 @@ function label(text,size,fallback) {
   return Array.from(clean).slice(0,size).join("")||fallback;
 }
 
-// Keep only the data shown in a row. Never resolve token-supplied metadata,
-// images or links. PumpPortal's create event has no block timestamp.
+// Store only the canonical metadata CID. PumpPortal has no block timestamp.
 function record(event,seen) {
   if(!key(event?.mint,32) || !key(event.signature,64) ||
     !Number.isSafeInteger(seen) || seen<=0 || seen>Date.now()+5000) return;
-  return {mint:event.mint,signature:event.signature,seen,
+  const cid=ipfsId(event.uri);
+  return {mint:event.mint,signature:event.signature,seen,uri:cid?"ipfs://"+cid:undefined,
     symbol:label(event.symbol,24,"—"),name:label(event.name,80,"Unnamed token"),
     solAmount:quantity(event.solAmount),marketCapSol:quantity(event.marketCapSol)};
 }

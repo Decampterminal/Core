@@ -9,14 +9,15 @@ function documentResponse(html) {
   const policy=[
     "default-src 'none'", "base-uri 'none'", "frame-ancestors 'none'", "form-action 'none'",
     "script-src 'sha256-"+digest+"' 'wasm-unsafe-eval'",
-    "style-src 'unsafe-inline'", "img-src data:", "font-src data:",
+    "style-src 'unsafe-inline'", "font-src data:",
+    "img-src data: https://cdn.dexscreener.com/cms/images/ https://assets.geckoterminal.com https://coin-images.coingecko.com/coins/images/",
     "frame-src afterbell://chart",
     "connect-src https://api.geckoterminal.com https://raw.githubusercontent.com "+
       "https://api.dexscreener.com/metas/trending/v1 https://api.dexscreener.com/metas/meta/v1/ "+
       "https://api.dexscreener.com/token-boosts/top/v1 https://api.dexscreener.com/tokens/v1/solana/ "+
       "https://data-api.binance.vision wss://data-stream.binance.vision https://api.exchange.coinbase.com "+
       "https://api.upbit.com https://api.frankfurter.dev https://api.alternative.me wss://relay.primal.net wss://nos.lol "+
-      "wss://pumpportal.fun/api/data"
+      "https://ipfs.filebase.io/ipfs/ https://gateway.pinata.cloud/ipfs/ wss://pumpportal.fun/api/data"
   ].join("; ");
   const headers={"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":policy,
     "X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Cache-Control":"no-store"};

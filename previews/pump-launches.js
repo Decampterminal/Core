@@ -1,6 +1,7 @@
 import {pumpFeed} from "./pump-feed.js";
 import {icon} from "./series-library.js";
 import {transactionLink} from "./trades.js";
+import {tokenAvatar} from "./token-avatar.js";
 
 // The second colon is outside the grammar for user-installed manifest IDs.
 export const pumpArea="widget:pumpfun:launches";
@@ -35,6 +36,7 @@ function launchRow(item,notify,openChart) {
   token.onclick=()=>openChart(item,site.href);
   token.firstChild.textContent=symbol;
   token.lastChild.textContent=name;
+  tokenAvatar(token,item);
   copy.dataset.tip="Copy mint · "+mint;
   copy.setAttribute("aria-label",copy.dataset.tip);
   copy.firstChild.textContent=mint.slice(0,4)+"…"+mint.slice(-4);

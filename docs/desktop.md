@@ -1,4 +1,4 @@
-# decapm Desktop 0.6.7
+# decapm Desktop 0.6.8
 
 decapm은 Mac과 Windows에서 작동하는 로컬 위젯 기반 트레이딩 앱입니다. 앱에는 HTML, 차트, Roboto Latin 글꼴, 기본 위젯, SQLite 실행 코드가 들어 있습니다. 별도 웹 서버와 Node.js, Python 설치가 필요 없습니다.
 
@@ -8,9 +8,9 @@ Solana 체결 조회는 [이 기기의 RPC 설정](operations.md)을 사용합�
 
 | 대상 | 파일 | 사용법 |
 | --- | --- | --- |
-| Apple Silicon Mac | `decapm-0.6.7-macOS-arm64.zip` | ZIP을 풀고 decapm.app을 응용 프로그램 폴더로 옮깁니다. |
-| Intel Mac | `decapm-0.6.7-macOS-x64.zip` | ZIP을 풀고 decapm.app을 응용 프로그램 폴더로 옮깁니다. |
-| Windows x64 | `decapm-0.6.7-Windows-x64-Setup.exe` | 설치 프로그램을 실행한 뒤 시작 메뉴에서 decapm을 엽니다. |
+| Apple Silicon Mac | `decapm-0.6.8-macOS-arm64.zip` | ZIP을 풀고 decapm.app을 응용 프로그램 폴더로 옮깁니다. |
+| Intel Mac | `decapm-0.6.8-macOS-x64.zip` | ZIP을 풀고 decapm.app을 응용 프로그램 폴더로 옮깁니다. |
+| Windows x64 | `decapm-0.6.8-Windows-x64-Setup.exe` | 설치 프로그램을 실행한 뒤 시작 메뉴에서 decapm을 엽니다. |
 
 설치 전에 [다운로드 페이지](https://decamp-landing.pages.dev/download)에서 같은 빌드의 파일명과 SHA-256을 대조하세요. 해시가 다르면 해당 파일을 열지 마세요.
 
@@ -42,9 +42,13 @@ Mac 앱에는 임시 서명을 적용했습니다. Apple Developer ID 서명과 
 
 차트는 [GeckoTerminal](https://docs.coingecko.com/reference/pool-ohlcv-contract-address)에서 생성 당시 거래 풀의 달러 기준 가격과 거래량을 가져옵니다. 차트가 열려 있는 동안 1분마다 갱신합니다. 첫 거래가 아직 반영되지 않았거나 다른 풀로 이전한 경우 최근 가격이 표시되지 않을 수 있습니다. 목록을 일시 정지하면 해당 칸의 표시만 멈추고, 재개하면 최신 내역이 나타납니다.
 
+목록과 차트의 토큰 로고는 IPFS에 올라온 메타데이터와 이미지에서 불러옵니다. Filebase와 Pinata 게이트웨이는 기기의 IP 주소와 요청한 콘텐츠 식별자를 볼 수 있습니다. 이미지가 없거나 로딩에 실패하면 티커 첫 글자가 남습니다.
+
 ### DEX Screener와 GeckoTerminal 트렌딩
 
 **Add widget** 또는 빈 칸의 **Choose widget**에서 **DEX Screener trending**과 **GeckoTerminal trending**을 각각 추가할 수 있습니다. 별도 API 키나 지갑이 필요 없습니다.
+
+토큰 로고는 DEX Screener, GeckoTerminal, CoinGecko의 이미지 서버에서 불러옵니다. 같은 티커를 쓰는 토큰이 있을 수 있으니 **Mint**에서 주소를 확인하세요.
 
 - **DEX Screener**의 **Trending themes**에는 전체 체인의 인기 테마와 시가총액 변동률이 표시됩니다. 테마를 누르면 해당 테마의 솔라나 토큰이 열립니다. **Top boosts**는 [DEX Screener 공개 API](https://docs.dexscreener.com/api/reference)의 유료 부스트 상위 목록에서 솔라나 토큰만 보여줍니다. 웹사이트의 토큰 트렌딩 순위와는 다릅니다.
 - **GeckoTerminal**은 [솔라나 인기 거래 풀](https://api.geckoterminal.com/docs/index.html)을 표시합니다. **5m**, **1h**, **6h**, **24h**를 선택하면 순위, 가격 변동률과 거래량이 해당 기간 기준으로 바뀝니다. 기본값은 **1h**입니다.

@@ -255,6 +255,21 @@ button.widget-ticker:is(:hover,:focus-visible) {background:#ffffff12}
   font:inherit;color:inherit;background:none;text-decoration:none;outline-offset:-2px;border-radius:5px;
 }
 .ranking-row .rank-open {align-items:stretch;flex-direction:column;unicode-bidi:isolate}
+.ranking-row .rank-open.with-avatar,.launch-row .launch-token.with-avatar,#pump-chart .bar .with-avatar {
+  --avatar:30px;position:relative;padding-left:calc(var(--avatar) + 8px);
+}
+#pump-chart .bar .with-avatar {--avatar:36px}
+.token-avatar {
+  position:absolute;left:0;top:50%;transform:translateY(-50%);display:grid;place-items:center;
+  width:var(--avatar);height:var(--avatar);border-radius:50%;overflow:hidden;background:#303034;
+  color:#eee;font-size:13px;font-weight:600;line-height:1;pointer-events:none;
+}
+.token-avatar:not(.loaded)::before {content:attr(data-initial)}
+.token-avatar img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.token-avatar.loaded img {opacity:1}
+@container widget (max-width:430px) {
+  .ranking-row .rank-open.with-avatar,.launch-row .launch-token.with-avatar {--avatar:23px;padding-left:29px}
+}
 .rank-open b {font-weight:600}
 .ranking-row .rank-copy {color:#ccc}
 .rank-copy .series-icon {width:17px;height:17px}
