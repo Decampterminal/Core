@@ -1,6 +1,29 @@
-# Core
+<p align="center">
+  <a href="https://decamp-landing.pages.dev/">
+    <img src=".github/assets/decamp-hero.png" width="100%" alt="decamp — a candlestick chart reflected in a polished steel visor">
+  </a>
+</p>
 
-This repository contains the **decapm** desktop trading terminal, chat engine, protocol code and settlement contract sources.
+<h1 align="center">Desktop trading terminal</h1>
+
+<p align="center">Build a workspace around the markets you follow. Arrange charts, token feeds, chat and widgets on macOS or Windows.</p>
+
+<p align="center">
+  <a href="https://decamp-landing.pages.dev/download.html"><strong>Download decamp</strong></a> &nbsp;·&nbsp;
+  <a href="https://decamp-landing.pages.dev/docs.html">User guide</a> &nbsp;·&nbsp;
+  <a href="https://decamp-landing.pages.dev/widgets.html">Widget library</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Decampterminal/widget">Widget examples</a>
+</p>
+
+## Explore the terminal
+
+| Area | Start here |
+| --- | --- |
+| Workspace | [Split and resize panels](previews/area-tree.js) · [Chart view](previews/chart-view.js) · [Widget starter kit](widget-starter/README.md) |
+| Markets | [Trending tokens](previews/trending.js) · [Pump.fun launches](previews/pump-launches.js) · [Market feeds](previews/market-feed.js) |
+| Chat | [Chat engine](chat-core) · [Peer synchronization](docs/chat-core.md) · [Room design and recovery](docs/one-room.md) |
+| Protocol | [Credit accounting](protocol/README.md) · [Solana](contracts/solana) · [Sui Move](contracts/sui) · [Swaps and bridges](contracts/BRIDGE.md) |
+| Desktop | [Packaging](docs/desktop.md) · [Release verification](docs/release.md) · [Development notes](PROJECT.md) |
 
 ## Build the terminal
 
@@ -41,14 +64,3 @@ npm run check:ui
 Run `npm test` for all seven suites. The desktop checks use PowerShell (`powershell.exe` on Windows or `pwsh` on macOS and Linux). The Solana checks read three historical transactions from a public RPC endpoint.
 
 For `npm run check:packages` or `npm run check:candidate`, put the three installers listed in [desktop/releases.json](desktop/releases.json) in `desktop/dist/` or set `AFTERBELL_RELEASE_DIR` to their directory. Installer binaries, local databases and credentials are excluded from Git.
-
-## Project guide
-
-- [Desktop and recovery](docs/one-room.md)
-- [Chat and synchronization](docs/chat-core.md)
-- [Credit accounting](protocol/README.md)
-- [Solana](contracts/solana) and [Sui Move](contracts/sui)
-- [Swap and bridge](contracts/BRIDGE.md)
-- [Widget starter kit](widget-starter/README.md)
-- [Release verification](docs/release.md)
-- [Development notes](PROJECT.md)
