@@ -194,8 +194,8 @@ jobs:
     # The optional signing job is skipped for candidates. Require all native checks.
     if: >-
       ${{ !cancelled() && needs.native.result == 'success' && !inputs.sign &&
-          github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish) &&
-          vars.R2_INSTALLERS_BUCKET != '' }}
+          github.ref == 'refs/heads/main' && (inputs.publish || (github.event_name == 'push' &&
+          (github.repository == 'Decampterminal/Core' || vars.R2_INSTALLERS_BUCKET != ''))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -226,6 +226,7 @@ jobs:
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           R2_INSTALLERS_BUCKET: ${{ vars.R2_INSTALLERS_BUCKET }}
+          LANDING_URL: ${{ vars.LANDING_URL || (github.repository == 'Decampterminal/Core' && 'https://decamp-landing.pages.dev') || '' }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node desktop/publish-r2.mjs
 

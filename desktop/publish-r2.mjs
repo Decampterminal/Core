@@ -5,6 +5,7 @@ import {mkdtemp, readFile, rm, stat, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
+import {waitForLandingRelease} from "./verify-landing.mjs";
 
 const account = process.env.CLOUDFLARE_ACCOUNT_ID;
 const bucket = process.env.R2_INSTALLERS_BUCKET;
@@ -12,6 +13,7 @@ const releaseId = `${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT
 const commit = process.env.GITHUB_SHA;
 const repository = process.env.GITHUB_REPOSITORY;
 const githubToken = process.env.GITHUB_TOKEN;
+const landingUrl = process.env.LANDING_URL;
 if (!/^[a-f0-9]{32}$/.test(account ?? "") || !/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket ?? "")) {
   throw new Error("Set CLOUDFLARE_ACCOUNT_ID and R2_INSTALLERS_BUCKET for the desktop release.");
 }
@@ -72,12 +74,17 @@ try {
       if (!(await matchesManifest(downloaded, file))) throw new Error(`R2 checksum mismatch for ${filename}.`);
       console.log(`Verified R2 upload of ${filename}.`);
     }
+    const release = {id: releaseId, version, channel: "candidate", commit, files};
     const manifestPath = join(temp, "release.json");
-    await writeFile(manifestPath, JSON.stringify({id: releaseId, version, channel: "candidate", commit, files}) + "\n");
+    await writeFile(manifestPath, JSON.stringify(release) + "\n");
     r2("put-object", `releases/manifests/${releaseId}.json`, "--body", manifestPath, "--content-type", "application/json");
     if (await isCurrentMain()) {
       r2("put-object", "releases/current.json", "--body", manifestPath, "--content-type", "application/json");
       console.log(`Published desktop candidate ${version} from ${commit}.`);
+      if (landingUrl) {
+        await waitForLandingRelease(landingUrl, release);
+        console.log(`Verified all three download links and installer responses at ${landingUrl}.`);
+      }
     } else {
       console.log("A newer main commit exists. The active release stayed on its previous version.");
     }

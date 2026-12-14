@@ -9,7 +9,7 @@
   "scripts": {
     "build": "node build.mjs",
     "sign": "node build.mjs --signed",
-    "test": "node --test icons.test.mjs policy.test.mjs series.test.mjs layout.test.mjs connection.test.mjs signing.test.mjs device-install.test.mjs"
+    "test": "node --test icons.test.mjs policy.test.mjs series.test.mjs layout.test.mjs connection.test.mjs signing.test.mjs device-install.test.mjs verify-landing.test.mjs"
   },
   "devDependencies": {
     "@electron/asar": "4.3.4",

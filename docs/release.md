@@ -100,4 +100,6 @@ npm run check:candidate
 
 GitHub 저장소 변수에 `CLOUDFLARE_ACCOUNT_ID`와 `R2_INSTALLERS_BUCKET`을 설정합니다. 같은 저장소에 비밀 값 `R2_ACCESS_KEY_ID`와 `R2_SECRET_ACCESS_KEY`를 설정합니다. R2 자격 증명은 해당 버킷의 객체 읽기와 쓰기 권한만 사용합니다. Cloudflare Pages의 `INSTALLERS` 바인딩은 같은 버킷을 가리킵니다.
 
+게시 작업은 [Landing 다운로드 페이지](https://decamp-landing.pages.dev/download)와 릴리스 목록에 새 버전의 세 설치 파일이 표시되고, 각 주소가 올바른 파일명과 크기로 응답하는지 확인합니다. 다른 Pages 프로젝트에서는 `LANDING_URL` 저장소 변수에 해당 사이트 주소를 지정하세요.
+
 수동으로 테스트 파일을 게시하려면 GitHub Actions에서 `main` 브랜치를 선택하고 `publish`를 켭니다. 게시 경로에는 임시 서명한 Mac 빌드와 서명하지 않은 Windows 빌드가 올라갑니다. 게시자 서명과 공증이 필요한 배포는 기존 서명 워크플로를 사용합니다.
