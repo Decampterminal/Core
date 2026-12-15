@@ -122,8 +122,11 @@ try {
   await expect(main.locator("#trades-area #trade-panel")).toBeVisible();
   const draft="Unsent while moving";
   const composer=main.locator("#composer input");
-  await composer.evaluate((input,value)=>{input.value=value;},draft);
-  await composer.press("End");
+  await composer.focus();
+  await composer.evaluate((input,value)=>{
+    input.value=value;
+    input.setSelectionRange(value.length,value.length);
+  },draft);
   await main.keyboard.type("!");
   await expect(composer).toHaveValue(draft+"!");
   await main.keyboard.press("ControlOrMeta+z");
