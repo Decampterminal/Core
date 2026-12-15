@@ -2,6 +2,7 @@ import {pumpFeed} from "./pump-feed.js";
 import {icon} from "./series-library.js";
 import {transactionLink} from "./trades.js";
 import {tokenAvatar} from "./token-avatar.js";
+import {widgetLogo} from "./widget-logo.js";
 
 // The second colon is outside the grammar for user-installed manifest IDs.
 export const pumpArea="widget:pumpfun:launches";
@@ -67,7 +68,7 @@ function launchView(root,notify,openChart) {
   const title=root.querySelector("h3"),suffix=document.createElement("span");
   const split=pumpTitle.indexOf(" ");
   suffix.textContent=pumpTitle.slice(split);
-  title.append(pumpTitle.slice(0,split),suffix);
+  title.append(widgetLogo(pumpArea)," ",pumpTitle.slice(0,split),suffix);
   title.dataset.tip=pumpTitle;
   const state=root.querySelector(".launch-state"),button=root.querySelector("button");
   const scroll=root.querySelector(".launch-scroll"),list=root.querySelector('[role="list"]');

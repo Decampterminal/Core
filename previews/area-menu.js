@@ -1,5 +1,6 @@
-import {dismissControls,tickerImage} from "../frontend/ui.js";
-import {areaSource,edges,isEmptyArea,repeatable} from "./area-tree.js";
+import {dismissControls} from "../frontend/ui.js";
+import {areaSource,edges,isChartArea,isEmptyArea,repeatable} from "./area-tree.js";
+import {widgetLogo} from "./widget-logo.js";
 
 const names={left:"Left",right:"Right",top:"Above",bottom:"Below"};
 const symbols={
@@ -13,7 +14,8 @@ const symbols={
   undo:'<path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12h-4"/>',
   back:'<path d="M20 12H4l7-7m-7 7 7 7"/>',
   add:'<path d="M5 12h14M12 5v14"/>',
-  insert:'<path d="m9 5 7 7-7 7"/>'
+  insert:'<path d="m9 5 7 7-7 7"/>',
+  chart:'<path d="M3 17V5m0 12h18M7 14l4-4 3 2 5-6"/>'
 };
 export function icon(key) {
   const flip=key==="right" || key==="bottom";
@@ -78,23 +80,23 @@ export function areaMenu({preview,action}) {
     const back=button(edge?"Split "+names[edge].toLowerCase():"Change area","back",first);
     back.className="area-back";
     menu.replaceChildren(back);
-    const browse=button("Browse charts…","insert",()=>run("browse"));
+    const browse=button("Chart…","chart",()=>run("browse"));
     browse.dataset.library="";
+    browse.setAttribute("aria-haspopup","dialog");
     const filling=!edge && isEmptyArea(state.id);
     if(edge) menu.append(button("Empty area","layout",()=>run("insert","empty")));
     menu.append(browse,button(filling?"Choose widget…":"Add widget…","add",()=>run("widget")));
     for(const [id,label] of state.catalog) {
-      if(areaSource(id)!==id || isEmptyArea(id)) continue;
+      if(areaSource(id)!==id || isEmptyArea(id) || isChartArea(id)) continue;
       const onDesk=[...state.visible].some(key=>areaSource(key)===id);
       const copy=(edge || filling) && repeatable(id) && onDesk;
       if(id===state.id && !copy) continue;
-      if((id.startsWith("series:") || id.startsWith("tv:")) && !onDesk &&
-        !["series:BTC","series:ETH","series:FNG"].includes(id)) continue;
       const used=state.visible.has(id);
       const dock=id==="room" && state.detached;
       const item=button(label,dock?"pop":copy?"add":used?"change":"add",()=>run("insert",id),
         dock?"Dock":copy?"Copy":used?(edge?"Move":"Swap"):undefined);
-      if(id.startsWith("chart:")) item.firstElementChild.outerHTML=tickerImage(id.slice(6));
+      const logo=widgetLogo(id);
+      if(logo) item.firstElementChild.replaceWith(logo);
       item.dataset.component=id;
       menu.append(item);
     }

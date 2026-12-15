@@ -73,6 +73,7 @@ function header(host,c,browse,share) {
   bar.innerHTML='<div class="series-id">'+badge(c)+'<div><h2></h2><small></small></div></div><div class="series-value"><strong></strong><small></small></div>';
   const name=bar.querySelector("h2");
   name.textContent=c.symbol;
+  name.classList.toggle("market-pair-title",!!c.quote);
   const source=bar.querySelector(".series-id small");
   source.textContent=c.kind==="widget"?"Pinned · "+c.tv:c.provider;
   const swap=tool("Change "+c.symbol+" chart","more",browse);

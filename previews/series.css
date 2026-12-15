@@ -96,6 +96,7 @@
 .library-search input::-webkit-search-cancel-button {display:none}
 .library-search:focus-within {box-shadow:0 0 0 1px #8b8b8b}
 #chart-library #chart-group {width:auto;max-width:42%;font-size:13px;gap:10px;min-width:65px;padding:0 11px;flex:none}
+#chart-library #follow-chart {padding-inline:10px;white-space:nowrap;flex:none}
 #chart-library .library-placement {margin:0;gap:4px}
 .library-placement button,#studies button,#series-settings .action-row button {border-radius:6px;flex:1;padding:0 8px}
 .library-hint,.library-note,#series-settings p {font-size:12px;color:#bdbdbd;line-height:1.45;overflow-wrap:anywhere}
@@ -146,6 +147,7 @@
   .series-panel .asset-mark[data-asset=BTC] {width:36px;height:36px}
   .series-panel .asset-mark .series-icon {width:27px;height:27px}
 }
+.series-panel .series-id h2.market-pair-title {font-size:clamp(15px,5cqi,20px)}
 #room #global-chat {display:flex;width:auto;min-width:44px;gap:6px;padding:0 10px;font-size:12px;line-height:1.15}
 #room #global-chat[aria-pressed=true] {background:#eee;color:#151515;border-radius:6px}
 #global-info {margin-top:10px}

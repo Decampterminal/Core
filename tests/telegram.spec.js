@@ -21,6 +21,7 @@ test("Desktop Telegram widget displays text safely and follows updates",async({p
   });
   await page.goto(new URL("../desktop/room.html",import.meta.url).href);
   await page.click('[data-desk="widget"]');
+  await expect(page.locator('[data-add="telegram"] .widget-logo')).toHaveAttribute("src",/^data:image\/svg\+xml/);
   await page.click('[data-add="telegram"]');
   await page.getByText("Connect Telegram",{exact:true}).click();
   for(const input of ["+123","123"]) {

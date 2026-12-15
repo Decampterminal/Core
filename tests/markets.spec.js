@@ -930,7 +930,8 @@ test("pinned pair charts keep their range and cursor, reuse one feed and recover
   const add=async(id,direction,sym)=>{
     await page.locator(id).click({button:"right",position:{x:20,y:4}});
     await page.locator('#area-menu [data-edge="'+direction+'"]').click();
-    await page.locator('[data-component="chart:'+sym+'"]').click();
+    await page.locator("#area-menu [data-library]").click();
+    await page.locator('[data-chart="chart:'+sym+'"]').click();
   };
   await add("#quote","right","BONK");
   const bonkPane=page.locator("#area-chart-BONK"),other=page.locator("#area-chart-JUP");

@@ -10,6 +10,7 @@ import {lookup,tagFor} from "./chart-catalog.js";
 import {icon} from "./series-library.js";
 import {chatWindow} from "./chat-window.js";
 import {enableDocking} from "./docking.js";
+import {widgetLogo} from "./widget-logo.js";
 
 const $=id=>document.getElementById(id);
 const key="afterbell-areas-v1";
@@ -251,7 +252,7 @@ export function installLayout({widgets,trades,settings,charts,series},onVisible)
       if(next!==start) change(next,other);
     }
   }
-  function showSeries(item,target,edge,ratio,direct=false) {
+  function showSeries(item,target,edge,direct=false) {
     const ids=leaves(shownTree());
     const existing=ids.find(id=>areaSource(id)===item.id);
     if(!direct && existing) {
@@ -264,20 +265,24 @@ export function installLayout({widgets,trades,settings,charts,series},onVisible)
     if(!direct && ["market","room","trades","widgets","telegram"].includes(target) && !edge)
       edge=mode==="portrait"?"top":"left";
     if(areaSource(target)===item.id) {
-      if(edge) insert(target,item.id,edge,ratio);
+      if(edge) insert(target,item.id,edge);
       return;
     }
-    action("place",target,existing??item.id,edge,ratio);
+    action("place",target,existing??item.id,edge);
   }
-  function browse(target,split) {
+  function browse(target,placement) {
     if(hasModal() || page==="chat") return;
     const ids=leaves(shownTree());
     target=target??focused??ids.find(instrument)??ids.find(id=>id==="quote")??ids[0];
     const name=target==="quote"?$("pair").textContent:available.get(target);
-    const edge=split?.edge;
+    const edge=placement?.edge;
     series.browse({name,target,mobile:mode==="portrait",active:new Set(ids),edge,
-      label:split?(edge?"Split "+name+" · "+edge:"Change "+name):"",
-      choose:(item,where)=>showSeries(item,target,where,split?.ratio,true)});
+      placeChart:!!placement,
+      label:placement?(edge?"Split "+name+" · "+edge:isEmptyArea(target)?"Fill empty area":"Replace "+name):"",
+      choose(item,where) {
+        if(placement && (!item || where)) return insert(target,item?.id??"quote",where,placement.ratio);
+        showSeries(item,target,where,true);
+      }});
   }
   function share(text) {
     if(mode!=="desktop") {
@@ -544,7 +549,9 @@ export function installLayout({widgets,trades,settings,charts,series},onVisible)
       el.id=id+"-area";
       el.className="aux-area";
       el.innerHTML='<div class="market-heading"><h2></h2><div class="widget-actions action-row"></div></div>';
-      el.querySelector("h2").textContent=title;
+      const heading=el.querySelector("h2"),logo=widgetLogo(id);
+      if(logo) heading.append(logo," ");
+      heading.append(title);
       if(id==="trades") el.querySelector(".widget-actions").append(settingsControl("Trades RPC settings",settings));
     }
     // Keep the entire source identifier. Even a widget ending in "-copy-2"
@@ -569,7 +576,7 @@ export function installLayout({widgets,trades,settings,charts,series},onVisible)
       if(suffix || ids.has(item.id)) {
         const dest=suffix && !ids.has(item.id+suffix)?item.id+suffix:nextArea(baseTree(),item.id);
         action("place",id,dest,null);
-      } else showSeries(item,id,null,undefined,true);
+      } else showSeries(item,id,null,true);
     });
     charts.dock(pairs);
     for(const [id,el] of panes) {

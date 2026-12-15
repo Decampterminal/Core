@@ -85,9 +85,9 @@ Mac 앱에는 임시 서명을 적용했습니다. Apple Developer ID 서명과 
 
 ## 차트 찾기
 
-1. **Add widget → All charts**를 선택하거나 Mac에서 **⌘ K**, Windows에서 **Ctrl K**를 누릅니다. **Layout → Charts**나 우클릭 분할 메뉴의 **Browse charts…**에서도 엽니다. 휴대전화에서는 하단 **Markets**로 이동합니다.
+1. 위젯으로 추가하려면 **Add widget**에서 위치를 정한 뒤 **Chart**를 선택하고 페어 또는 종목을 고릅니다. 우클릭 분할 메뉴의 **Chart…**에서도 선택할 수 있습니다. 전체 차트를 탐색하려면 Mac에서 **⌘ K**, Windows에서 **Ctrl K**를 누르거나 **Layout → Charts**를 엽니다. 휴대전화에서는 하단 **Markets**로 이동합니다.
 2. `비트코인`, `피어인덱스`, `원달러`, `NVDA`처럼 찾고 별을 눌러 **Favorites**에 저장합니다. `BTC / USDT`는 Binance, `BTC / USD`는 Coinbase, `BTC / KRW`는 Upbit 시세입니다. 116개 기본 항목 외에 `EXCHANGE:SYMBOL` 또는 Binance 현물 `ALGOUSDT`처럼 직접 입력할 수 있습니다.
-3. **Replace**, **Add right**, **Add below** 중 하나를 고릅니다. 화면에 있는 항목은 교환하거나 이동합니다. 차트 이름 옆 화살표로 해당 패널의 종목을 바꿀 수 있습니다.
+3. 전체 차트 탐색에서 **Replace**, **Add right**, **Add below** 중 하나를 고릅니다. 화면에 있는 항목은 교환하거나 이동합니다. 같은 페어를 두 곳에 두려면 **Add widget → Chart**에서 분할을 선택합니다. Markets에서 종목을 바꿀 때 따라가는 차트는 **Follow Markets**로 추가합니다. 차트 이름 옆 화살표로 해당 패널의 종목을 바꿀 수 있습니다.
 4. **Layout → Layouts**에서 비트코인과 심리 지수, 원화 비교, 암호화폐, BTC 도미넌스, 미국 ETF, 원자재, Solana 등을 선택합니다. 온라인 구성을 선택하면 해당 TradingView 위젯을 불러옵니다. **Undo layout change**로 직전 배치로 돌아옵니다.
 
 | 표시 | 데이터와 동작 |

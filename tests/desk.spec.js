@@ -109,7 +109,19 @@ test("a saved empty area accepts another copy of an open chart without moving th
   await page.locator('[data-layout="saved"]').filter({hasText:"Room for comparison"}).click();
   expect(await empty.boundingBox()).toEqual(reserved);
   await empty.getByRole("button",{name:"Choose widget"}).click();
-  await page.locator("#desk-catalog").click();
+  const picker=page.locator("#desk-add"),chart=picker.locator('[data-add="chart"]');
+  await expect(chart).toHaveText(/Chart\s*Choose market/);
+  await expect(picker.locator('[data-add="quote"],[data-add^="chart:"],[data-add^="series:"],[data-add^="tv:"]')).toHaveCount(0);
+  await expect(page.locator("#chart-library")).toBeHidden();
+  const logos=picker.locator(".widget-logo");
+  await expect(logos).toHaveCount(3);
+  for(const logo of await logos.all()) {
+    await expect(logo).toHaveAttribute("src",/^data:image\//);
+    await expect.poll(()=>logo.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  }
+  await chart.click();
+  await expect(page.getByRole("dialog",{name:"Choose a market"})).toBeVisible();
+  await expect(page.locator("#symbol-search")).toBeFocused();
   const entry=page.locator('[data-chart="'+btc+'"]');
   await expect(entry.locator(".library-source small")).toHaveText("Copy");
   await entry.click();

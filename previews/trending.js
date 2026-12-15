@@ -2,6 +2,7 @@ import {areaSource} from "./area-tree.js";
 import {icon} from "./series-library.js";
 import {rankingFeeds} from "./trending-data.js";
 import {tokenAvatar} from "./token-avatar.js";
+import {widgetLogo} from "./widget-logo.js";
 
 const dex="widget:dexscreener:trending",gecko="widget:geckoterminal:trending";
 export const trendingAreas=new Map([[dex,"DEX Screener trending"],[gecko,"GeckoTerminal trending"]]);
@@ -46,7 +47,7 @@ function rankingView(root,id,feeds,notify,openChart) {
   const find=s=>root.querySelector(s);
   const status=find("small"),refresh=find(".series-action"),tabs=find(".ranking-tabs");
   const scroll=find(".ranking-scroll"),columns=find(".ranking-columns"),list=find('[role="list"]'),empty=find("p");
-  find("h3").textContent=source;
+  find("h3").append(widgetLogo(id)," ",source);
   refresh.title="Refresh "+source;
   refresh.setAttribute("aria-label",refresh.title);
   refresh.onclick=()=>feeds(key).refresh();

@@ -4,6 +4,7 @@
 // existing workspaces valid. The suffix is outside the registry ID grammar.
 export const areaSource=id=>id?.replace(/~[1-9]\d{0,4}$/,"");
 export const isEmptyArea=id=>areaSource(id)==="empty";
+export const isChartArea=id=>id==="quote" || /^(chart|series|tv):/.test(id);
 export const repeatable=id=>isEmptyArea(id) || /^(widget|chart|series|tv):/.test(id);
 export function nextArea(tree,id) {
   const base=areaSource(id),used=new Set(leaves(tree));

@@ -17,6 +17,7 @@ const symbols={
   bitcoin:'<path d="M4 6h10a3 3 0 0 1 0 6H8h7a3 3 0 0 1 0 6H4M8 6v12M9 3v3m4-3v3M9 18v3m4-3v3" transform="rotate(12 12 12)"/>',
   ethereum:'<path d="m12 2 6 9-6 3-6-3 6-9Zm-6 12 6 8 6-8-6 3-6-3Z"/>',
   meter:'<path d="M3 18a10 10 0 0 1 18 0M12 16l5-6"/><circle cx="12" cy="16" r="1.5"/>',
+  candles:'<path d="M6 3v4m0 8v6m6-18v7m0 7v4m6-18v2m0 8v8"/><rect x="4" y="7" width="4" height="8" rx=".8"/><rect x="10" y="10" width="4" height="7" rx=".8"/><rect x="16" y="5" width="4" height="8" rx=".8"/>',
   trend:'<path d="m3 17 6-7 4 4 8-10m-6 0h6v6"/>'
 };
 export const icon=name=>'<svg class="series-icon" aria-hidden="true" viewBox="0 0 24 24">'+symbols[name]+'</svg>';
@@ -55,13 +56,18 @@ export function chartLibrary() {
   const hint=root.querySelector(".library-hint"),note=root.querySelector(".library-note");
   const filter=createSelect(groupBtn,groups.map(g=>[g,g]),group);
   const follow=root.querySelector("#follow-chart");
-  follow.onclick=()=>{modal.close();picker.choose(null);};
+  follow.onclick=()=>{modal.close();picker.choose(null,place==="here"?null:place);};
   let place,active,target;
   function status(item) {
     if(picker.adding) return active.has(item.id)?"Added":"Add";
     if(picker.ticker) return item.id===target?"Selected":"Choose";
     if(picker.insert) return "Insert";
     if(item.external) return "Open ↗";
+    if(picker.placeChart) {
+      if(!active.has(item.id)) return "Add";
+      if(place!=="here" || isEmptyArea(target)) return "Copy";
+      return item.id===target?"On desk":"Swap";
+    }
     if(item.id===target) return place!=="here" && item.kind!=="pool"?"Copy":"On desk";
     if(active.has(item.id)) return place!=="here"?"Move":isEmptyArea(target)?"Copy":"Swap";
     return item.kind==="widget"?"Online":"Local";
@@ -78,11 +84,12 @@ export function chartLibrary() {
   for(const b of placement.children) b.onclick=()=>setWhere(b.dataset.put);
   function draw() {
     const found=findCharts(search.value,group,favorites);
-    const matches=picker.ticker?found.filter(widgetMarket):found;
+    const matches=picker.ticker?found.filter(widgetMarket):picker.placeChart?found.filter(c=>!c.external):found;
     results.replaceChildren();
     note.textContent=picker.ticker?(matches.length?"Follow chart uses the selected Solana pair and range.":"No matching spot pairs. Try BTC, SOL or BONK."):
       matches.length?(picker.insert?"Review the draft before sending.":
-      "Online charts use TradingView. Some markets are delayed or open on TradingView only."):
+      picker.placeChart?"Online charts use TradingView. Some markets are delayed.":
+        "Online charts use TradingView. Some markets are delayed or open on TradingView only."):
       group==="Favorites"?"Use the star beside a chart to save it here.":"Try a ticker, a pair like BTCUSDT, or EXCHANGE:SYMBOL under All.";
     if(!matches.length) return;
     const fragment=document.createDocumentFragment();
@@ -105,7 +112,8 @@ export function chartLibrary() {
         b.setAttribute("aria-label","Open "+item.symbol+" on TradingView");
       } else {
         b.type="button";
-        b.disabled=!!picker.adding && active.has(item.id);
+        b.disabled=!!picker.adding && active.has(item.id) ||
+          !!picker.placeChart && place==="here" && item.id===target;
         b.onclick=()=>{modal.close();picker.choose(item,place==="here"?null:place);};
       }
       const star=tool("Favorite "+item.symbol,"stars",()=>{
@@ -152,15 +160,17 @@ export function chartLibrary() {
     target=options.target && areaSource(options.target);
     search.value="";
     groupBtn.hidden=!!options.ticker;
-    follow.hidden=!options.ticker;
-    follow.disabled=!!options.adding && active.has("active");
-    follow.setAttribute("aria-pressed",String(target==="active"));
+    follow.hidden=!options.ticker && !options.placeChart;
+    follow.textContent=options.placeChart?"Follow Markets":"Follow chart";
+    follow.disabled=options.placeChart?target==="quote":!!options.adding && active.has("active");
+    follow.setAttribute("aria-pressed",String(target===(options.placeChart?"quote":"active")));
     search.placeholder=options.ticker?"BTC, ETH, SOL…":"Bitcoin, VIX, NASDAQ:AAPL…";
     search.setAttribute("aria-label",options.ticker?"Search tickers":"Search charts");
     placement.hidden=!!(options.label||options.insert);
     placement.children[1].hidden=!!options.mobile;
     setWhere(options.edge||"here");
-    root.querySelector("h2").textContent=options.adding?"Add ticker":options.ticker?"Change ticker":options.insert?"Insert ticker":"Charts";
+    root.querySelector("h2").textContent=options.adding?"Add ticker":options.ticker?"Change ticker":
+      options.insert?"Insert ticker":options.placeChart?"Choose a market":"Charts";
     root.querySelector("[data-close]").setAttribute("aria-label",options.ticker?"Close ticker picker":"Close charts");
     draw();
     modal.present();

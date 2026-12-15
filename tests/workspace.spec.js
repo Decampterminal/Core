@@ -347,7 +347,10 @@ test("closing chat retains the draft, swapping and the last area remain recovera
   await child.close();
   await expect(pane(page,"quote")).toBeHidden();
   await expect(page.locator("#composer input")).toHaveValue(draft);
-  await insert(page,"room","top","quote");
+  await options(page,"room","top");
+  await item(page,"Split above").click();
+  await page.locator("#area-menu [data-library]").click();
+  await page.getByRole("button",{name:"Follow Markets",exact:true}).click();
   const old=await box(page,"quote");
   await options(page,"quote");
   await item(page,"Change area").click();

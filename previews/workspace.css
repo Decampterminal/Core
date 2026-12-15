@@ -175,7 +175,7 @@ body.floating-chat #room {position:relative;inset:auto!important;display:flex;wi
 
 .pair-chart {display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;container:pair / inline-size}
 .pair-chart .bar,.pair-chart .identity {gap:4px}
-.pair-chart h2 {display:flex;align-items:center;gap:8px;font-size:18px;white-space:nowrap;letter-spacing:-.03em}
+.pair-chart h2 {display:flex;align-items:center;gap:8px;font-size:16px;white-space:nowrap;letter-spacing:-.03em}
 .pair-chart .identity img {width:30px;height:30px}
 .pair-quote {text-align:right;font-variant-numeric:tabular-nums}
 .pair-quote strong {font-size:20px;line-height:1.2;letter-spacing:-.035em}
@@ -188,12 +188,12 @@ body.floating-chat #room {position:relative;inset:auto!important;display:flex;wi
 .pair-chart .chart-tools {margin:0}
 .pair-chart .pair-period {gap:10px;font-size:13px;color:white;font-weight:500;background:#2b2b2b;border-radius:6px;min-height:44px;padding:0 10px}
 .pair-chart [data-state="Live"] {color:var(--gain)}
-#area-menu .ui-ticker {height:18px;width:18px;margin:0}
+.widget-logo {flex:none;object-fit:contain;vertical-align:-.2em}
 @media (hover:hover) and (pointer:fine) {
   .pair-chart:not(:hover,:focus-within) .rpc-trigger {opacity:0;pointer-events:none}
 }
 @container pair (max-width:345px) {
-  .pair-chart h2 {font-size:15px}
+  .pair-chart h2 {font-size:14px}
   .pair-chart .identity img {display:none}
   .pair-quote strong {font-size:16px}
   .pair-chart .pair-period {font-size:12px;padding-inline:7px;gap:4px}

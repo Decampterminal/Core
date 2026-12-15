@@ -346,7 +346,8 @@ test("two BTC panels share one subscription until their periods diverge",async({
   const f=await fixture(page);
   await expect.poll(()=>f.streams.length).toBe(1);
   await page.locator('[data-desk="right"]').click();
-  await page.locator('[data-component="series:BTC"]').click();
+  await page.locator("#area-menu [data-library]").click();
+  await page.locator(chart("series:BTC")).click();
   const copy='main>[data-area="series:BTC~2"]';
   await expect(page.locator(copy+' .series-value strong')).toHaveText(await page.locator(btc+" .series-value strong").innerText());
   await expect(page.locator(copy+' .pair-period')).toHaveText("1h");

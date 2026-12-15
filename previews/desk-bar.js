@@ -1,7 +1,8 @@
 import {createModal,createSelect,confirmAction,message} from "../frontend/ui.js";
-import {areaSource,isEmptyArea,marketDesk,presets,repeatable} from "./area-tree.js";
+import {areaSource,isChartArea,isEmptyArea,marketDesk,presets,repeatable} from "./area-tree.js";
 import {icon as areaIcon} from "./area-menu.js";
 import {icon} from "./series-library.js";
+import {widgetLogo} from "./widget-logo.js";
 
 const $=id=>document.getElementById(id);
 const storage="afterbell-saved-desks-v1";
@@ -35,11 +36,7 @@ function thumbnail(tree) {
   el.append(a,b);
   return el;
 }
-function titleFor(id) {
-  if(id==="room") return "Global chat";
-  if(id==="quote") return "Solana chart";
-  if(id==="trades") return "Recent trades";
-}
+const titles={room:"Global chat",trades:"Recent trades"};
 export function deskBar({command,restore,validTree,insert,install,charts}) {
   const header=$("desk-bar"),selected=$("desk-selected"),layouts=$("desk-layouts");
   const gallery=createModal($("desk-gallery")),add=createModal($("desk-add"));
@@ -144,10 +141,21 @@ export function deskBar({command,restore,validTree,insert,install,charts}) {
     callback(id,edge,ratio);
   }
   $("desk-import").onclick=()=>pick(install);
-  $("desk-catalog").onclick=()=>pick(charts);
   function drawEntries() {
     const list=$("desk-items"),query=filter.value.trim().toLowerCase();
     list.replaceChildren();
+    if("chart".includes(query)) {
+      const button=document.createElement("button");
+      button.type="button";
+      button.dataset.add="chart";
+      button.setAttribute("aria-haspopup","dialog");
+      button.innerHTML=icon("candles");
+      const note=document.createElement("small");
+      note.textContent="Choose market";
+      button.append(span("Chart"),note);
+      button.onclick=()=>pick(charts);
+      list.append(button);
+    }
     for(const [id,title] of entries) {
       if(!title.toLowerCase().includes(query) && !id.toLowerCase().includes(query)) continue;
       const same=id===target.value,copy=repeatable(id);
@@ -157,7 +165,9 @@ export function deskBar({command,restore,validTree,insert,install,charts}) {
       button.type="button";
       button.dataset.add=id;
       button.disabled=same && (!copy || replacing);
-      button.innerHTML=id.startsWith("widget:")?areaIcon("layout"):id==="room"?areaIcon("pop"):icon(id==="series:FNG"?"meter":"trend");
+      const logo=widgetLogo(id);
+      if(logo) button.append(logo);
+      else button.innerHTML=id.startsWith("widget:")?areaIcon("layout"):id==="room"?areaIcon("pop"):icon("trend");
       const note=document.createElement("small");
       note.textContent=button.disabled?"Selected":!used?"Add":copy && (!replacing || isEmptyArea(target.value))?"Copy":replacing?"Swap":"Move";
       button.append(span(title),note);
@@ -182,9 +192,9 @@ export function deskBar({command,restore,validTree,insert,install,charts}) {
     $("desk-add").querySelector(".desk-placement").hidden=filling;
     targets.setOptions(ids.map(key=>[key,catalog.get(key)]),id);
     directions.setValue(edge??"replace");
-    const available=[...catalog].filter(([key])=>areaSource(key)===key && key!=="widgets" && !isEmptyArea(key));
-    const rank=key=>key.startsWith("widget:")?0:key.startsWith("chart:")?2:1;
-    entries=available.sort(([a],[b])=>rank(a)-rank(b)).map(([key,name])=>[key,titleFor(key)??name]);
+    const available=[...catalog].filter(([key])=>areaSource(key)===key && key!=="widgets" && !isEmptyArea(key) && !isChartArea(key));
+    const rank=key=>key.startsWith("widget:")?0:1;
+    entries=available.sort(([a],[b])=>rank(a)-rank(b)).map(([key,name])=>[key,titles[key]??name]);
     filter.value="";
     drawEntries();
     $("desk-items").scrollTop=0;

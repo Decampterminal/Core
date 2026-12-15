@@ -18,7 +18,7 @@ button[aria-pressed="true"],.primary {color:#111;background:#fafafa}
 .primary:hover {background:#ddd}
 h1,h2,p {margin:0}
 h1,h2 {letter-spacing:-.052em;line-height:1.2}
-h1 {font-size:30px}
+h1 {font-size:24px}
 h2 {font-size:21px}
 small,.muted,time {color:var(--quiet);font-size:12px;font-weight:400;letter-spacing:normal}
 .bar,.identity,.actions,form,.name {display:flex;align-items:center;gap:10px}
@@ -29,7 +29,7 @@ main {--layout:desktop;--list-default:286px;--chart-min:374px;--text-default:14p
 .quote {container:quote / inline-size;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:14px}
 .identity {gap:14px}
 .coin,.avatar {flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
-#pair {display:block;font-size:13px;font-weight:500;color:#aaa}
+#pair {display:block;font-size:12px;font-weight:500;color:#aaa}
 #price {display:block;font-variant-numeric:tabular-nums;font-size:28px;line-height:1.18;font-weight:650;letter-spacing:-.045em}
 #move {font-size:14px;font-weight:500}
 .gain {color:var(--gain)}
@@ -205,7 +205,8 @@ nav {display:none}
 }
 @media(max-width:520px), (max-width:850px) and (max-height:520px) {
   .volume {display:none}
-  h1,#price {font-size:22px}
+  h1 {font-size:19px}
+  #price {font-size:22px}
   h2 {font-size:19px}
   .identity {gap:8px}
   .stats {gap:5px}
@@ -297,7 +298,8 @@ article .action-row .remove {font-weight:500}
   .market-row {padding-inline:3px;gap:4px}
 }
 @container quote (max-width:402px) {
-  h1,#price {font-size:22px}
+  h1 {font-size:19px}
+  #price {font-size:22px}
   .stats {gap:5px}
   .stats strong {font-size:13px}
   .stats small {font-size:10px}
@@ -640,7 +642,7 @@ article .action-row .remove {font-weight:500}
   </div>
   <input id="desk-filter" autofocus autocomplete="off" aria-label="Search widgets" placeholder="Search widgets">
   <div id="desk-items"></div>
-  <div class="action-row desk-sources"><button type="button" id="desk-import">Create or import</button><button type="button" id="desk-catalog">All charts</button></div>
+  <div class="action-row desk-sources"><button type="button" id="desk-import">Create or import</button></div>
 </div>
 <div hidden id="layout-dialog" aria-labelledby="layout-title">
   <div class="bar"><h2 id="layout-title">Layout</h2><button type="button" data-close aria-label="Close layout">×</button></div>
