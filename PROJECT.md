@@ -1,15 +1,23 @@
-# decapm development notes
+# decamp 개발 가이드
 
-| 작업 | 폴더 |
+데스크톱 앱은 Electron에서 실행합니다. 위젯, 채팅 키와 기록은 기기에 저장하며 시세와 공개 채팅은 외부 서비스에 연결합니다. 앱을 사용하기 위해 Python 서버를 운영할 필요는 없습니다.
+
+| 작업 | 시작 위치 |
 | --- | --- |
-| 컨트랙트·스왑·브리지 | [contracts](contracts/README.md) · [스왑 연동](contracts/BRIDGE.md) |
-| Mac 패키징·서명 | [desktop/mac](desktop/mac/) |
-| Windows 설치·서명 | [desktop/windows](desktop/windows/) |
+| 설치 및 업데이트 | [다운로드](https://terminal.decamp.lol/download) · [설치와 백업](docs/desktop.md) · [배포 파일의 SHA-256](desktop/releases.json) |
+| 데스크톱 개발 | [빌드와 테스트](CONTRIBUTING.md) · [Electron 진입점](desktop/main.cjs) · [화면 빌드](previews/build.mjs) |
+| 작업 화면과 위젯 | [배치](previews/layout.js) · [위젯 제작](widget-starter/README.md) · [Swap desk](docs/desktop.md#gmgn과-solana-스왑-견적) |
+| 채팅 | [Nostr 공개 채팅과 직접 동기화](docs/chat-core.md) · [기기 이전](docs/desktop.md#새-기기로-옮기기) |
+| 배포 | [출시 절차](docs/release.md) · [서명과 공증](docs/signing.md) · [실기기 검사](docs/device-checks.md) |
+| 연결 및 보안 | [RPC 설정](docs/operations.md) · [취약점 제보](SECURITY.md) |
 
-두 운영체제는 desktop의 공통 Electron 런타임과 빌드 도구를 공유합니다. 설치 파일은 원본 ZIP에 포함되지 않았습니다. 결제 작업자는 개발용이며 실자금을 넣으면 안 됩니다.
+## 데스크톱 앱
 
+**Layouts → Swap desk**에서 GMGN 차트와 Jupiter·Raydium의 Solana 교환 견적을 함께 봅니다. 실제 거래는 사용자가 각 서비스의 공식 사이트에서 조건을 확인하고 직접 서명합니다. 앱의 전체 채팅은 무료입니다.
 
-Afterbell은 Mac과 Windows에서 실행하는 **로컬 위젯 트레이딩 앱**입니다. 비트코인, 공포·탐욕 지수, 주식, 지수, 환율, 원자재와 Solana 체결 차트를 원하는 위치에 배치합니다. 전체 채팅방 한 곳에서 티커와 포지션을 공유하거나 로컬 기록을 선택한 상대와 직접 동기화할 수 있습니다.
+제품명은 decamp입니다. 설치 파일과 실행 파일은 기존 이름인 `decapm`을 사용합니다. 기존 프로필과의 호환성을 위해 저장소 키, 번들 ID, 환경 변수 일부에는 `afterbell`이 남아 있습니다.
+
+## 개발용 결제 모델
 
 **[토큰 충전과 1,000건 보관 프로토콜](protocol/README.md)** 은 실제 자금과 분리한 실행 모델입니다. [Solana 지갑 로그인과 메시지 서명](protocol/README.md#wallet-sign-in-and-message-signing)을 지원합니다. [WAL 준비금 배정](protocol/README.md#wal-reserve-requirements)을 검증한 충전만 승인하며 [같은 입금의 중복 충전](protocol/README.md#deposit-deduplication)을 차단합니다. [메시지마다 고유 전송권](protocol/README.md#posting-tickets)을 배정하고 [같은 작성 요청을 재전송할 때 중복 차감](protocol/README.md#retrying-posts-without-double-charges)을 막습니다. [업로드 등록 전 삭제](protocol/README.md#deletion-before-registration)는 작성자만 할 수 있고 사용한 크레딧은 환급되지 않습니다. 전송 대기열과 [지갑별 충전량·사용량·잔액](protocol/README.md#wallet-credit-queries)을 SQLite에서 복구할 수 있습니다. `npm run check:protocol`으로 검사합니다. 실제 자동 스왑, 온체인 정산과 Walrus 업로드는 아직 연결하지 않았습니다. 기존 Python API와 다중 서버 화면은 별도 데모입니다.
 
@@ -21,42 +29,11 @@ Afterbell은 Mac과 Windows에서 실행하는 **로컬 위젯 트레이딩 앱*
 
 [WAL 금고 정산](protocol/README.md#wal-vault-settlement)은 `npm run demo:vault`로 확인합니다. 저장비, 실행자 보상, 잔여 예산과 지급 응답 유실 후 복구를 로컬에서 재현합니다.
 
-## 0.6.6 출시 후보
-
-- 상단의 배치 이름을 눌러 기본 배치 10개를 미리 보고 선택하세요. **Trader desk**는 BTC, 공포·탐욕 지수, 관심 목록, 시장 요약, 세계 시계, 채팅을 각각 독립된 칸에 엽니다. **Single chart**에서 빈틈없이 한 칸씩 구성할 수도 있습니다.
-- **Workspace → Add widget**에서 대상과 방향을 골라 한 칸에 위젯 하나를 추가합니다. 같은 차트를 두고 주기를 비교하려면 차트 가장자리를 우클릭하고 **Duplicate area**를 누릅니다. **Save current**로 현재 배치에 이름을 붙일 수 있습니다.
-
-- **Charts** 또는 **⌘ K / Ctrl K**로 [116개 기본 항목](docs/desktop.md#차트-찾기)을 검색하세요. 이 중 50개는 로컬 차트, 54개는 앱 내 TradingView 차트이고 12개는 TradingView에서 엽니다. 목록에 없는 종목은 `EXCHANGE:SYMBOL`로 요청할 수 있습니다.
-- **Layout → Layouts**에서 비트코인 원화 비교, BTC 도미넌스, 미국 ETF, 원자재 등으로 전환합니다. 기본 배치는 비트코인과 암호화폐 공포·탐욕 지수, Solana 차트, 시세 목록, 채팅입니다. 기존 사용자의 배치는 유지합니다.
-- **Global → Join global**을 선택하면 [전체 채팅](docs/chat-core.md#전체-채팅)에 참여합니다. 로그인 없이 읽고 지갑이나 채팅 키로 서명해 보낼 수 있습니다. 연결이 끊기면 공개 초안을 유지하고, 다시 연결되면 릴레이별로 최근 글을 불러옵니다. 입력창의 **Share position**은 사용자가 입력한 내용을 초안으로 만듭니다. 실제 계좌 연동, 주문 실행, 토큰 결제는 없습니다. 공개 메시지는 다른 참여자와 릴레이에 남을 수 있습니다.
-
-[작업 화면 편집](docs/desktop.md#작업-화면-편집)에서 패널 가장자리를 우클릭해 차트, 체결, 시세, 위젯, 채팅을 원하는 방향으로 나눕니다. 제목을 끌어 자리를 바꾸거나, 채팅을 창 밖으로 꺼내 다른 모니터에 놓을 수 있습니다. 차트를 여러 개 열어도 같은 시세 연결을 사용합니다.
-
-차트·체결 목록·시세 위젯에 마우스를 올리고 톱니바퀴를 누르면 [RPC 설정](docs/desktop.md#rpc와-api-키)을 열 수 있습니다. 공개 RPC, Helius, 직접 지정한 HTTPS·WSS를 선택할 수 있습니다. 한 번 바꾸면 같은 기기의 시세 위젯에 함께 적용됩니다. API 키와 인증 주소는 위젯 JSON에 포함하지 않습니다.
-
-[0.6.6 검증 결과](docs/validation-0.6.6.md)에서 워크스페이스 변경과 검증 범위를 확인할 수 있습니다.
-
-[Mac·Windows 설치 파일 무결성 확인표](docs/validation-0.6.6.md#설치-파일)에 0.6.6 설치 파일 3개의 SHA-256과 기기별 확인 방법을 정리했습니다. `npm run check:packages`로 파일 전체와 내부 앱 코드를 대조할 수 있습니다.
-
-[전체 자동 검사](docs/release.md#전체-자동-검사)는 프로젝트 루트에서 `npm test`로 실행합니다. 7개 묶음 중 브라우저 검사 151개에는 핵심 검사 43개가 포함됩니다. PowerShell, Chromium, 공개 Solana RPC 연결이 필요합니다. 설치 파일 3개는 별도의 패키지 검사에 사용합니다.
-
-[운영 설정](docs/operations.md)에서 Helius 연결을 구성합니다. 설치판은 기기에 API 키가 없을 때 공개 시세 경로를 사용합니다.
-
-[실기기 설치와 업데이트 검사](docs/device-checks.md)는 Apple silicon Mac, Intel Mac, Windows x64에서 0.6.5 → 0.6.6 업데이트 후 대화와 위젯 보존 여부를 확인합니다. [이전 기기 검사 결과](docs/validation-0.6.1-devices.md)에서 실행 범위를 확인할 수 있습니다.
-
-현재 내려받는 파일은 테스트용입니다. [정식 서명과 공증](docs/signing.md)은 전용 Mac과 Windows 환경에서 실행합니다. `npm run sign:desktop`은 검증에 통과한 파일만 별도 경로에 저장합니다.
-
-[채팅 검증 결과](docs/validation-0.6.1.md)와 [출시 절차](docs/release.md)에서 플랫폼별 검사와 서명 전 남은 작업을 볼 수 있습니다. 설치판은 `desktop/room.html`을 내장합니다. 처음에는 빈 방으로 시작하고, 본인과 연결한 상대가 서명한 글만 표시합니다. 새 글은 충전 없이 보냅니다. 예전 서명 기록을 불러와도 모의 잔액과 대기 건수는 표시하지 않습니다. 로컬 채팅 키와 대화를 암호화된 `.abmove` 파일 하나로 [새 기기에 옮길 수 있습니다](docs/desktop.md#새-기기로-옮기기). `frontend/room.html`은 기존 잔액·묶음 처리 동작을 재현하는 브라우저 시안입니다.
-
-## 데스크톱 앱
-
-Mac용 Apple Silicon·Intel 앱과 Windows x64용 설치 파일은 단일 트레이딩 룸을 내장합니다. 로컬 채팅과 위젯을 사용하기 위해 API 서버를 설치할 필요가 없습니다. [설치 파일 선택, 서명 상태, 키 이전, 빌드 및 검증](docs/desktop.md)을 참고하세요.
-
 ## 채팅 코어
 
 전체 채팅은 외부 Nostr 릴레이를 사용하고, 기존 로컬 기록의 직접 동기화는 WebRTC를 사용합니다. 웹과 데스크톱은 [같은 코어](chat-core/index.js)를 사용합니다. 여러 상대와 각각 직접 연결하고 양쪽이 공유에 서명하면 내 기록을 동기화합니다. 각 글의 주소를 누르면 본문과 Ed25519 서명을 로컬 SQLite 기록과 다시 대조합니다. [연결 방법과 공유 범위](docs/chat-core.md)를 먼저 확인하세요. 설치 후 `npm run check:chat`으로 코어를 독립 검사하고 `npm run build:chat`으로 브라우저 모듈을 만들 수 있습니다. Playwright Chromium을 설치하면 `npm run check:chat-batch`로 1,000건 전송 도중 중단과 재연결, 서명된 삭제 및 재시작을 확인합니다.
 
-## 기존 다중 서버 웹 데모 실행
+## 다중 서버 웹 데모 실행
 
 Python 3.11 이상이 필요합니다. 프로젝트 폴더에서 API 서버와 프런트 서버를 각각 실행합니다.
 
@@ -79,29 +56,18 @@ API 기본 주소는 `http://127.0.0.1:8000`입니다. 라이브 피드 모듈 �
 python3 -m http.server 5173 --bind 127.0.0.1 --directory frontend
 ```
 
-브라우저에서 [Afterbell](http://127.0.0.1:5173/)을 열면 프런트가 API에 연결합니다. 다른 주소를 쓰는 경우 `frontend/config.js`에 API 주소를 지정하고, API의 `AFTERBELL_FRONTEND_ORIGINS`에 프런트 주소를 쉼표로 구분해 넣으세요.
+브라우저에서 [웹 데모](http://127.0.0.1:5173/)을 열면 프런트가 API에 연결합니다. 다른 주소를 쓰는 경우 `frontend/config.js`에 API 주소를 지정하고, API의 `AFTERBELL_FRONTEND_ORIGINS`에 프런트 주소를 쉼표로 구분해 넣으세요.
 
 ### UI 및 데이터 검사
 
-Node.js 20 이상과 Python 3.11 이상이 필요합니다. 처음 한 번만 의존성과 Chromium을 설치합니다.
+Node.js 24와 Python 3.11 이상이 필요합니다. 처음 한 번만 의존성과 Chromium을 설치합니다.
 
 ```bash
 npm ci
 npx playwright install chromium
 ```
 
-`npm run check:ui-data`는 `@acceptance`가 붙은 핵심 검사 43개를 실행합니다. 서로 다른 테스트가 25개 이상이고 선택한 항목이 모두 첫 실행에 통과해야 성공합니다. 건너뛴 항목이나 `test.only`가 있어도 실패합니다.
-
-| 파일 | 핵심 검사 | 주요 확인 항목 |
-| --- | ---: | --- |
-| [ui.spec.js](tests/ui.spec.js) | 11 | 모바일 이동, 키보드와 패널 조작, 로그인, 서명 검증, 두 사용자 간 초대와 메시지 교환, 전송 실패 후 재시도 |
-| [markets.spec.js](tests/markets.spec.js) | 11 | 체결 목록과 차트 이동, 체결 해석, 중복과 지연 처리, UTC 캔들, 기간별 수치, 브라우저와 서버를 종료한 후 오프라인 복구 |
-| [p2p.spec.js](tests/p2p.spec.js) | 2 | 세 프로필의 직접 연결, 개별 해제, 오프라인 복구, 화면 본문 및 저장 서명 변조 감지 |
-| [recovery.spec.js](tests/recovery.spec.js) | 2 | 두 사본 동시 손상, 오래된 백업 차단, 여러 작성자의 원자적 복구, 저장 공간 부족 후 재시도 |
-| [widget-tools.spec.js](tests/widget-tools.spec.js) | 5 | 위젯 제작, 별도 프로필의 GitHub 설치와 업데이트, 변경 검토와 복원, 독립 복사본, 저장 충돌 |
-| [desktop.spec.js](tests/desktop.spec.js) | 4 | 설치판의 빈 방, 구버전 기록과 삭제, 브라우저 시안과 피어 연결, 이전 전송권을 모두 쓴 기록에서 새 글 작성 |
-| [transfer.spec.js](tests/transfer.spec.js) | 3 | 대화 이전, 잘못된 암호와 파일 변조, 부분 저장 방지, 웹에서 데스크톱으로 이동 |
-| [storage.spec.js](tests/storage.spec.js) | 5 | 구 기록 이관, 저장 실패, 동시 쓰기, 저장 차단, 같은 브라우저에서 주소별 기록과 크레딧 분리 |
+`npm run check:ui-data`는 `@acceptance`가 붙은 핵심 검사를 실행합니다. [결과 집계 코드](tests/acceptance-reporter.js)에서 통과 조건을 확인할 수 있습니다.
 
 `npm run check:ui`는 핵심 검사를 포함한 브라우저 테스트를 실행합니다. 320px·390px·521px·641px·1050px·1440px 화면에서 버튼 안쪽 글자 위치, 한 줄 정렬, 터치 대상 크기, 가로 넘침, 헤드라인 위치를 DOM 수치로 검사합니다. 웹폰트를 불러오지 못한 상태와 작은 화면에서의 검색, 모의 공동 매수도 확인합니다. 디자인 기준은 [AGENTS.md](AGENTS.md)에 있습니다.
 
@@ -158,17 +124,19 @@ npx playwright install chromium
 
 ## 단일 공개 채팅방 시안
 
+이 절은 브라우저 시안에 관한 기록입니다. 현재 설치판의 동작은 [데스크톱 가이드](docs/desktop.md)를 기준으로 확인하세요.
+
 [trading room](http://127.0.0.1:5173/room.html)은 별도로 빌드한 정적 페이지입니다. 첫 화면 오른쪽 위의 **trading room**으로도 열 수 있습니다. 크롬 확장과 Privy 없이 **Sign in → Create a chat key**에서 로컬 채팅 키를 만들 수 있습니다. 비밀번호를 잊으면 복구할 수 없습니다.
 
 - 데스크톱에서 패널 사이의 손잡이를 드래그하면 채팅 너비와 차트 높이를 조절할 수 있습니다. 손잡이에 포커스를 두고 방향키를 누르면 8px, Shift를 함께 누르면 40px씩 이동합니다. Home과 End는 양 끝으로 이동합니다.
 - 메시지 입력창 위의 얼굴 아이콘으로 이모지를, 달러 아이콘으로 종목 티커를 넣습니다. 커서 위치에 삽입하며 텍스트를 선택해 두면 그 부분을 교체합니다.
 - 모바일에서는 **Markets**에서 차트와 시세 목록의 분할 비율을 조절하세요. 손잡이를 탭하거나 입력창 위 오른쪽의 레이아웃 아이콘을 누르면 채팅 글자 크기와 패널 크기를 바꿀 수 있습니다. **Backup preview**에서 백업 대기 건수를 확인합니다.
 - 크기 설정은 이 브라우저의 로컬 저장소에 데스크톱, 모바일 세로 배치, 모바일 가로 배치별로 저장됩니다. **Reset layout**은 현재 배치만 초기화합니다. 저장소가 차단된 경우 설정은 페이지를 다시 열 때 초기화됩니다.
-- 상단 주소를 누르면 전체 주소 확인, 복사, **Back up**, 로그아웃을 할 수 있습니다. **Sign in → Import a key backup**에서 암호화된 Afterbell 키 파일과 비밀번호로 같은 주소를 복원합니다. 파일에는 대화가 없습니다. 채팅 전용 키에 자산을 보내지 마세요.
+- 상단 주소를 누르면 전체 주소 확인, 복사, **Back up**, 로그아웃을 할 수 있습니다. **Sign in → Import a key backup**에서 암호화된 채팅 키 파일과 비밀번호로 같은 주소를 복원합니다. 파일에는 대화가 없습니다. 채팅 전용 키에 자산을 보내지 마세요.
 - [Solana 지갑으로 로그인](docs/chat-core.md#지갑-로그인과-메시지-서명)하려면 **Sign in → Connect 지갑 이름 → Connect and sign**을 선택하세요. 호환 지갑이 감지된 환경에서 표시됩니다. 2분 안에 로그인 요청에 서명하면 30분 동안 로그인 상태가 유지됩니다. 글 작성과 삭제 등은 각각 별도의 서명을 요청합니다. 시드 문구나 지갑 개인키는 입력하지 않습니다.
 - **Local · Connect**에서 상대와 새 초대 및 응답 코드를 교환합니다. 서로 주소를 확인하고 둘 다 **Share history**에 서명하면 각자 작성한 과거 기록 전체와 연결을 끊을 때까지의 새 기록을 직접 교환합니다. **Add peer**로 추가한 상대와도 같은 절차를 거칩니다. 다른 사람의 글은 중계하지 않습니다.
 - 크레딧과 백업은 모의 값입니다. 997은 본인 카운터의 시작값입니다. 자산 거래와 Walrus 업로드는 실행하지 않습니다. 이전 시안의 서명 없는 기록은 원래 위치에 남겨두며 새 지갑에 귀속하지 않습니다.
-- 화면 코드는 `previews/`, 채팅은 `chat-core/`, 공통 저장 모듈은 `shared/`에 있습니다. `npm ci` 후 `npm run build:room`으로 [단일 HTML](frontend/room.html)을 생성합니다. 브라우저로 직접 열어 오프라인 동작을 시험하거나, localhost 또는 HTTPS에서 같은 출처를 유지해 사용하세요. 외부 지갑 연결은 지갑을 지원하는 환경이 필요합니다. `npm run check:ui`는 테스트 전에 시안을 빌드합니다.
+- 화면 코드는 `previews/`, 채팅은 `chat-core/`, 공통 저장 모듈은 `shared/`에 있습니다. `npm ci` 후 `npm run build:room`으로 [빌드 스크립트](previews/build.mjs)를 실행하면 단일 파일 `frontend/room.html`이 생성됩니다. 브라우저로 직접 열어 오프라인 동작을 시험하거나, localhost 또는 HTTPS에서 같은 출처를 유지해 사용하세요. 외부 지갑 연결은 지갑을 지원하는 환경이 필요합니다. `npm run check:ui`는 테스트 전에 시안을 빌드합니다.
 - [설계안](docs/one-room.md)에 서명 검증 범위와 운영자 없이 기록을 복구하기 위한 조건을 정리했습니다. 타이포그래피는 로컬 [Roboto](frontend/fonts/OFL.txt)를 사용합니다. 앱과 위젯 배포 키트는 영어만 지원합니다. 사용자 작성 콘텐츠의 미포함 글리프는 시스템 폰트로 표시합니다.
 
 
@@ -226,7 +194,7 @@ npx playwright install chromium
 
 `npm run check:solana`는 공개 RPC에서 [실제 체결 표본 세 건](tests/solana-mainnet.mjs)을 다시 읽어 이벤트의 매매 방향, 수량과 USDC 거래액을 두 풀 계좌의 잔액 변화와 대조합니다. 온라인 전용 검사이며 로그인과 거래 권한은 필요 없습니다. 외부 RPC에서 과거 거래를 조회할 수 없거나 호출 한도를 초과하면 검사에 실패합니다.
 
-빌드한 `frontend/room.html`을 Chromium에서 직접 열거나 정적 서버에서 `/room.html#markets`로 접속합니다. 모바일은 **Markets**로 이동합니다. 지갑 로그인과 Afterbell API 없이 시세를 볼 수 있습니다. 차트와 SQLite 엔진은 HTML에 포함합니다.
+빌드한 `frontend/room.html`을 Chromium에서 직접 열거나 정적 서버에서 `/room.html#markets`로 접속합니다. 모바일은 **Markets**로 이동합니다. 지갑 로그인과 데모 API 없이 시세를 볼 수 있습니다. 차트와 SQLite 엔진은 HTML에 포함합니다.
 
 차트 아래 메뉴에서 **Range**는 보고 싶은 기간, **Interval**은 캔들 하나의 길이입니다. 기본값은 1일입니다. 종목을 바꿔도 기간을 유지하고, 다음 접속 시 이 브라우저에 저장한 종목과 기간을 복원합니다. 메뉴에서 좌우 방향키로 열을 옮기고 위아래 방향키로 항목을 골라 Enter로 적용합니다.
 

@@ -40,3 +40,32 @@ frontend/vendor/lightweight-charts.js
 *.abchat
 *.abmove
 *.log
+
+# Local chat exports, RPC settings and signing material
+identity.json
+decapm-chat-*.json
+afterbell-chat-*.json
+market-connection.json
+*.abkey
+*.keystore
+*.jks
+*.ppk
+id_ed25519
+id_ed25519_*
+id_rsa
+id_rsa_*
+credentials.json
+.npmrc
+.netrc
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Local tools and OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+coverage/
+*.tsbuildinfo

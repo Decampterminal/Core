@@ -8,6 +8,8 @@ npm test
 npm run simulate
 ```
 
+The dependency overrides update `ws` for ethers and `tmp` for solc. The compiler stays at 0.8.30 to match [Probe.sol](Probe.sol).
+
 Use Node.js 24. The six local tests run offline once dependencies are installed. The simulation reads the public Elysium RPC and pins state calls to a single block. It prints a JSON report to stdout and writes diagnostics to stderr. Gas price is a current quote, separate from the pinned simulation state.
 
 - Check chain 99901, resolve the factory from the registry and compare it with the pinned factory. Verify the terms book points back to the factory.

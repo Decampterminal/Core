@@ -1,6 +1,6 @@
-# decapm 운영 RPC
+# decamp 운영 RPC
 
-0.6.6의 운영 RPC 공급자는 **Helius**입니다. 기본 연결 설정은 [desktop/network.json](../desktop/network.json)에 있습니다. 운영 키는 저장소에 포함하지 않습니다.
+운영 RPC 공급자는 **Helius**입니다. 기본 연결 설정은 [desktop/network.json](../desktop/network.json)에 있습니다. 운영 키는 저장소에 포함하지 않습니다.
 
 ## 시세 연결
 
@@ -28,7 +28,7 @@ Solana 차트·시세 목록·체결·가격 위젯이 하나의 연결을 공�
 
 1. Helius에서 이 프로젝트에 사용할 키를 발급한 뒤 [요청 한도](https://www.helius.dev/docs/billing/rate-limits)와 사용량을 확인합니다. 기기당 소켓 하나와 구독 세 건을 유지하며, 이력 복구 시 추가 HTTP 요청이 발생합니다.
 2. OS 비밀 저장소나 비밀 관리 도구를 통해 실행 환경에 키 **값만** 주입합니다. 명령줄 인수, 셸 이력, Git, 정적 파일, 공유 로그에는 키나 인증 URL을 넣지 않습니다. `.env` 파일을 자동으로 읽지 않습니다.
-3. 기존 `AFTERBELL_SOLANA_WS` 설정을 해제하고 실행 중인 앱을 완전히 종료합니다. 키를 주입한 환경에서 Mac은 `/Applications/Afterbell.app/Contents/MacOS/Afterbell`, Windows는 설치된 `Afterbell.exe`를 실행합니다. 별도 환경에서 시작한 앱은 해당 키를 상속하지 않을 수 있습니다. 키 교체 시에도 재시작합니다.
+3. 기존 `AFTERBELL_SOLANA_WS` 설정을 해제하고 실행 중인 앱을 완전히 종료합니다. 키를 주입한 환경에서 Mac은 `/Applications/decapm.app/Contents/MacOS/decapm`, Windows는 설치된 `decapm.exe`를 실행합니다. 별도 환경에서 시작한 앱은 해당 키를 상속하지 않을 수 있습니다. 키 교체 시에도 재시작합니다.
 4. 시세 상세에서 연결 호스트를 확인합니다. `Live`는 소켓으로 받은 체결, `Recent`는 RPC 조회 결과, `Cached`는 기기의 이전 기록을 뜻합니다. `Live`만으로 Helius 사용 여부를 판정할 수 없습니다.
 
 앱 메인 프로세스가 키를 읽고 HTTP와 WSS 인증 URL을 구성합니다. 화면에는 호스트와 필요한 시세 데이터만 전달합니다. 시세 연결은 지갑 키, 대화, 주문을 전송하지 않습니다. RPC 사업자는 연결 기기의 IP와 요청한 공개 풀·거래 정보를 볼 수 있습니다. 로컬 프로세스를 제어할 수 있는 사람에게서 실행 중인 키를 숨길 수는 없습니다.

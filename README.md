@@ -1,67 +1,60 @@
 <p align="center">
-  <a href="https://decamp-landing.pages.dev/">
+  <a href="https://terminal.decamp.lol/">
     <img src=".github/assets/decamp-hero.png" width="100%" alt="decamp — a candlestick chart reflected in a polished steel visor">
   </a>
 </p>
 
-<h1 align="center">Desktop trading terminal</h1>
+<h1 align="center">decamp · Desktop trading terminal</h1>
 
-<p align="center">Build a workspace around the markets you follow. Arrange charts, token feeds, chat and widgets on macOS or Windows.</p>
+<p align="center">Arrange live charts, swap quotes and chat in a workspace you can save on your Mac or Windows PC.</p>
 
 <p align="center">
-  <a href="https://decamp-landing.pages.dev/download.html"><strong>Download decamp</strong></a> &nbsp;·&nbsp;
-  <a href="https://decamp-landing.pages.dev/docs.html">User guide</a> &nbsp;·&nbsp;
-  <a href="https://decamp-landing.pages.dev/widgets.html">Widget library</a> &nbsp;·&nbsp;
+  <a href="https://terminal.decamp.lol/download"><strong>Download decamp</strong></a> &nbsp;·&nbsp;
+  <a href="https://terminal.decamp.lol/docs">User guide</a> &nbsp;·&nbsp;
+  <a href="https://terminal.decamp.lol/widgets">Widget library</a> &nbsp;·&nbsp;
   <a href="https://github.com/Decampterminal/widget">Widget examples</a> &nbsp;·&nbsp;
   <a href="https://x.com/0xdecamp">X (@0xdecamp)</a>
 </p>
 
-## Explore the terminal
+## Get started
 
-| Area | Start here |
-| --- | --- |
-| Workspace | [Split and resize panels](previews/area-tree.js) · [Chart view](previews/chart-view.js) · [Widget starter kit](widget-starter/README.md) |
-| Markets | [Trending tokens](previews/trending.js) · [Pump.fun launches](previews/pump-launches.js) · [Market feeds](previews/market-feed.js) |
-| Chat | [Chat engine](chat-core) · [Peer synchronization](docs/chat-core.md) · [Room design and recovery](docs/one-room.md) |
-| Protocol | [Credit accounting](protocol/README.md) · [Solana](contracts/solana) · [Sui Move](contracts/sui) · [Swaps and bridges](contracts/BRIDGE.md) |
-| Desktop | [Packaging](docs/desktop.md) · [Release verification](docs/release.md) · [Development notes](PROJECT.md) |
+[Download the desktop app](https://terminal.decamp.lol/download) for Windows x64, Apple silicon or Intel Mac. The app runs locally without a separate API server. Live market data and global chat connect to external services.
 
-## Build the terminal
+The current [test builds](desktop/releases.json) use the filename prefix `decapm`. Windows builds have no publisher signature. Mac builds are ad hoc signed and have no Apple notarization. Compare your download with the [SHA-256 checksums](https://terminal.decamp.lol/SHA256SUMS.txt) and respect your operating system's security warnings.
 
-Use Node.js 24 and npm. Run these commands in the repository root after cloning.
+1. Open **Layouts → Swap desk** to view a GMGN chart alongside Jupiter and Raydium quotes. Review the amount and sign on the provider's site if you decide to trade.
+2. Use **Add widget** to place a chart, watchlist or token feed next to the active panel. Choose **Save current** to keep the layout on this device.
+3. Open **Global → Join global** to read public chat. Other people and relays can retain public posts. [Direct sync](docs/chat-core.md) lets consenting peers share signed history separately.
+
+![Swap desk on Windows with a GMGN candlestick chart and two SOL to USDC quote panels](.github/assets/swap-desk.png)
+
+## Build from source
+
+Use Node.js 24 and npm from the repository root.
 
 ```sh
 npm ci
 npm ci --prefix desktop
-npm run build:room
 npm run check:desktop
 ```
 
-The build produces `desktop/room.html` for Electron and `frontend/room.html` for the browser demo. Desktop packages are built separately for [Windows](desktop/windows) and [macOS](desktop/mac). See [desktop packaging](docs/desktop.md) for prerequisites.
+The desktop check builds both versions of the room and runs the desktop tests. Open `desktop/room.html` for a browser preview of the desktop layout. Native menus and OS storage require the packaged app. The separate `frontend/room.html` demo includes simulated credits.
 
-## Check the local components
+For a native build, use `npm run build:desktop -- win32-x64` with NSIS 3 on Windows, or `npm run build:desktop -- darwin-arm64` on an Apple silicon Mac. See [packaging and verification](docs/desktop.md) for Intel Macs and other targets.
 
-```sh
-npm run check:chat
-npm run check:protocol
-npm ci --prefix contracts
-npm run check:contracts
-npm ci --prefix contracts/montra
-npm test --prefix contracts/montra
-```
+## Repository guide
 
-The [contract sources](contracts/README.md) and [Montra simulation](contracts/montra/README.md) are for development. These checks do not publish a token, deploy contracts or send funds. Do not use production keys or real funds for local tests.
+| Area | Source and documentation |
+| --- | --- |
+| Desktop | [Electron](desktop/main.cjs) · [Workspace](previews/area-tree.js) · [Layouts](previews/layout.js) |
+| Markets | [Charts](previews/chart-view.js) · [Swap widgets](previews/dex-widgets.js) · [Market feeds](previews/market-feed.js) |
+| Chat | [Chat engine](chat-core) · [Global chat](chat-core/global.js) · [Peer sync](chat-core/peer.js) |
+| Extensions | [Widget starter kit](widget-starter/README.md) · [Widget validator](widget-starter/check-widget.mjs) |
+| Development | [Browser demo](frontend) · [Demo API](server) · [한국어 개발 가이드](PROJECT.md) |
+| Distribution | [Release checks](docs/release.md) · [Signing](docs/signing.md) · [Device tests](docs/device-checks.md) |
 
-## Check the terminal UI
+Desktop chat is free. The [payment protocol](protocol/README.md), [contracts](contracts/README.md) and [Montra simulation](contracts/montra/README.md) are separate development projects. Use test data only and never send real funds.
 
-Install Python 3 with the packages in `server/requirements.txt`. The test runner expects `python3` on PATH.
+## Contributing
 
-```sh
-python3 -m pip install -r server/requirements.txt
-npx playwright install chromium
-npm run check:ui
-```
-
-Run `npm test` for all seven suites. The desktop checks use PowerShell (`powershell.exe` on Windows or `pwsh` on macOS and Linux). The Solana checks read three historical transactions from a public RPC endpoint.
-
-For `npm run check:packages` or `npm run check:candidate`, put the three installers listed in [desktop/releases.json](desktop/releases.json) in `desktop/dist/` or set `AFTERBELL_RELEASE_DIR` to their directory. Installer binaries, local databases and credentials are excluded from Git.
+See the [development and testing guide](CONTRIBUTING.md) and [security reporting instructions](SECURITY.md). Third-party notices cover [Lightweight Charts and Fancy Canvas](frontend/vendor/lightweight-charts-LICENSE.txt), [Roboto](frontend/fonts/OFL.txt), [token images](frontend/tickers/README.md) and [widget logos](previews/widget-logos/README.md).

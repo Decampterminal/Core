@@ -1,4 +1,4 @@
-# Afterbell serverless chat protocol
+# Chat credits and storage model
 
 This directory models a public room where one credit pays for one confirmed post. The ledger verifies signed messages, accounts for the WAL backing each credit and groups posts into batches of 1,000 for archival. The host app handles wallet access, signing, payments and proof verification. Widgets display selected prices and clocks. Installing or removing a widget cannot change chat history or payment permissions.
 

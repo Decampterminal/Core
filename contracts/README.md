@@ -1,4 +1,4 @@
-# Afterbell payments and public chat storage
+# Experimental payments and public chat storage
 
 **For development and testing only. Do not send real funds.** The current [Move vault](sui/sources/vault.move) freezes every `Reserve` object. It has no way to withdraw those funds or spend them on storage.
 
@@ -10,10 +10,12 @@ Use Node.js 24 from the repository root.
 
 ```sh
 npm ci
-npm --prefix contracts ci
+npm --prefix contracts ci --ignore-scripts
 npm run check:contracts
 npm run check:protocol
 ```
+
+The lockfile uses a scoped `jayson` override for Solana web3.js and a patched `ws` for ethers. [The offline RPC test](tests/rpc-client.test.mjs) checks request IDs and both success and error responses. Recheck these overrides when updating the SDKs.
 
 Run `cargo test` in [solana](solana) and `sui move test` in [sui](sui) with the Sui CLI. Before deployment, build the Solana program for SBF, run it on a test ledger and review all authorities.
 

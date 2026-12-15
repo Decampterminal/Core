@@ -1,6 +1,6 @@
-# decapm Desktop 0.6.10
+# decamp Desktop 0.6.10
 
-decapm은 Mac과 Windows에서 작동하는 로컬 위젯 기반 트레이딩 앱입니다. 앱에는 HTML, 차트, Roboto Latin 글꼴, 기본 위젯, SQLite 실행 코드가 들어 있습니다. 별도 웹 서버와 Node.js, Python 설치가 필요 없습니다.
+decamp는 Mac과 Windows에서 작동하는 로컬 위젯 기반 트레이딩 앱입니다. 앱에는 HTML, 차트, Roboto Latin 글꼴, 기본 위젯, SQLite 실행 코드가 들어 있습니다. 별도 웹 서버와 Node.js, Python 설치가 필요 없습니다.
 
 Solana 체결 조회는 [이 기기의 RPC 설정](operations.md)을 사용합니다. 키가 없으면 공개 시세 경로로 연결하며 공급자 상태에 따라 체결 표시가 늦어질 수 있습니다. 로컬 채팅과 위젯은 Helius 키 없이도 사용할 수 있습니다.
 
@@ -12,7 +12,7 @@ Solana 체결 조회는 [이 기기의 RPC 설정](operations.md)을 사용합�
 | Intel Mac | `decapm-0.6.10-macOS-x64.zip` | ZIP을 풀고 decapm.app을 응용 프로그램 폴더로 옮깁니다. |
 | Windows x64 | `decapm-0.6.10-Windows-x64-Setup.exe` | 설치 프로그램을 실행한 뒤 시작 메뉴에서 decapm을 엽니다. |
 
-설치 전에 [다운로드 페이지](https://decamp-landing.pages.dev/download)에서 같은 빌드의 파일명과 SHA-256을 대조하세요. 해시가 다르면 해당 파일을 열지 마세요.
+설치 전에 [다운로드 페이지](https://terminal.decamp.lol/download)에서 같은 빌드의 파일명과 SHA-256을 대조하세요. 해시가 다르면 해당 파일을 열지 마세요.
 
 두 Mac 앱의 최소 OS 설정은 macOS 13입니다. Windows는 현재 사용자 계정의 `%LOCALAPPDATA%\Programs\decapm`에 설치합니다. Mac과 Windows 앱, 종목 검색 별칭과 Windows 설치 화면은 영어만 지원합니다. Windows 빌드는 en-US와 en-GB 언어팩만 포함합니다. 새 버전을 설치하기 전에 실행 중인 앱을 종료하세요.
 
@@ -204,7 +204,7 @@ Binance와 Coinbase 차트 설정의 **TradingView**는 그 종목을 온라인 
 
 ## 소스에서 다시 빌드
 
-프로젝트 루트에서 Node.js 22.12 이상과 npm으로 실행합니다. 이 빌드에서는 Node.js 24.22.2, Electron 45.7.0, Electron Packager 20.3.1을 사용했습니다. 데스크톱용 도구는 별도 잠금 파일로 관리합니다.
+프로젝트 루트에서 Node.js 22.12 이상과 npm으로 실행합니다. 개발과 검사에는 Node.js 24를 권장합니다. 앱은 Electron 45.7.0과 Electron Packager 20.3.1을 사용합니다. 데스크톱용 도구는 별도 잠금 파일로 관리합니다.
 
 ```sh
 npm ci
