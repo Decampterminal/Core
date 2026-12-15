@@ -115,7 +115,7 @@ jobs:
         with:
           name: review-${{ matrix.target }}
           path: desktop/dist
-      - name: Extract and launch the Mac ZIP
+      - name: Verify checksum, signature and architecture of the Mac ZIP
         if: runner.os == 'macOS'
         shell: bash
         env:
@@ -136,10 +136,18 @@ jobs:
             xcrun stapler validate "$app"
             spctl --assess --type execute --verbose=4 "$app"
           fi
-          node desktop/smoke.mjs "$exe"
-          node desktop/connection-smoke.mjs --require-encrypted "$exe"
-          node desktop/workspace-smoke.mjs "$exe"
-          node desktop/peer-smoke.mjs "$exe"
+      - name: Launch the packaged Mac app
+        if: runner.os == 'macOS'
+        run: node desktop/smoke.mjs "$RUNNER_TEMP/review/decapm.app/Contents/MacOS/decapm"
+      - name: Verify encrypted connections on macOS
+        if: runner.os == 'macOS'
+        run: node desktop/connection-smoke.mjs --require-encrypted "$RUNNER_TEMP/review/decapm.app/Contents/MacOS/decapm"
+      - name: Verify workspace and chat on macOS
+        if: runner.os == 'macOS'
+        run: node desktop/workspace-smoke.mjs "$RUNNER_TEMP/review/decapm.app/Contents/MacOS/decapm"
+      - name: Verify peer sync on macOS
+        if: runner.os == 'macOS'
+        run: node desktop/peer-smoke.mjs "$RUNNER_TEMP/review/decapm.app/Contents/MacOS/decapm"
       - name: Install, launch, reinstall and uninstall on a fresh Windows runner
         if: runner.os == 'Windows'
         shell: pwsh

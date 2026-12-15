@@ -1,4 +1,4 @@
-# decapm Desktop 0.6.8
+# decapm Desktop 0.6.9
 
 decapm은 Mac과 Windows에서 작동하는 로컬 위젯 기반 트레이딩 앱입니다. 앱에는 HTML, 차트, Roboto Latin 글꼴, 기본 위젯, SQLite 실행 코드가 들어 있습니다. 별도 웹 서버와 Node.js, Python 설치가 필요 없습니다.
 
@@ -8,9 +8,9 @@ Solana 체결 조회는 [이 기기의 RPC 설정](operations.md)을 사용합�
 
 | 대상 | 파일 | 사용법 |
 | --- | --- | --- |
-| Apple Silicon Mac | `decapm-0.6.8-macOS-arm64.zip` | ZIP을 풀고 decapm.app을 응용 프로그램 폴더로 옮깁니다. |
-| Intel Mac | `decapm-0.6.8-macOS-x64.zip` | ZIP을 풀고 decapm.app을 응용 프로그램 폴더로 옮깁니다. |
-| Windows x64 | `decapm-0.6.8-Windows-x64-Setup.exe` | 설치 프로그램을 실행한 뒤 시작 메뉴에서 decapm을 엽니다. |
+| Apple Silicon Mac | `decapm-0.6.9-macOS-arm64.zip` | ZIP을 풀고 decapm.app을 응용 프로그램 폴더로 옮깁니다. |
+| Intel Mac | `decapm-0.6.9-macOS-x64.zip` | ZIP을 풀고 decapm.app을 응용 프로그램 폴더로 옮깁니다. |
+| Windows x64 | `decapm-0.6.9-Windows-x64-Setup.exe` | 설치 프로그램을 실행한 뒤 시작 메뉴에서 decapm을 엽니다. |
 
 설치 전에 [다운로드 페이지](https://decamp-landing.pages.dev/download)에서 같은 빌드의 파일명과 SHA-256을 대조하세요. 해시가 다르면 해당 파일을 열지 마세요.
 
