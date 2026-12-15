@@ -6,6 +6,8 @@ import {areaSource,arrange,fitsLayout,initialTree,isEmptyArea,marketDesk,leaves,
 import {pumpArea,pumpTitle,pumpLaunches} from "./pump-launches.js";
 import {pumpChart} from "./pump-chart.js";
 import {trendingAreas,trendingWidgets} from "./trending.js";
+import {dexAreas,gmgn,validCA} from "./dex-data.js";
+import {dexWidgets} from "./dex-widgets.js";
 import {lookup,tagFor} from "./chart-catalog.js";
 import {icon} from "./series-library.js";
 import {chatWindow} from "./chat-window.js";
@@ -77,6 +79,7 @@ export function installLayout({widgets,trades,settings,charts,series},onVisible)
   main.append(marker);
   document.body.append(toast);
   const notify=createToast(toast);
+  const dex=dexWidgets(openDex);
   const openTokenChart=pumpChart();
   const dockLaunches=pumpLaunches(notify,openTokenChart);
   const dockTrending=trendingWidgets(notify,openTokenChart);
@@ -93,6 +96,7 @@ export function installLayout({widgets,trades,settings,charts,series},onVisible)
     for(const [id,{manifest}] of widgets.catalog()) result.set(id,manifest.name);
     result.set(pumpArea,pumpTitle);
     for(const [id,name] of trendingAreas) result.set(id,name);
+    for(const [id,name] of dexAreas) result.set(id,name);
     for(const [id,name] of charts.catalog) result.set(id,name);
     readTree(source,{has:id=>{
       const base=areaSource(id),item=lookup(base);
@@ -249,6 +253,25 @@ export function installLayout({widgets,trades,settings,charts,series},onVisible)
       if(next!==start) change(next,other);
     }
   }
+  function openDex(source,token) {
+    if(!dexAreas.has(source) || !validCA(token?.chain,token?.address) ||
+       (source!==gmgn && token.chain!=="sol")) return;
+    if(mode!=="desktop" && page==="chat") {
+      location.hash="markets";main.dataset.page="markets";render();
+    }
+    const ids=leaves(shownTree()),existing=ids.find(id=>areaSource(id)===source);
+    const id=existing??source;
+    dex.target(id,token);
+    if(existing) {
+      if(focused && focused!==id) {focused=null;render();}
+      reveal(id);
+    } else {
+      const target=ids.find(isEmptyArea)??ids.find(key=>instrument(key)||key==="quote")??ids[0];
+      insert(target,source,isEmptyArea(target)?null:mode==="portrait"?"top":preferredSide(target));
+    }
+    window.focus();
+  }
+  document.addEventListener("afterbell:gmgn",e=>openDex(gmgn,e.detail));
   function showSeries(item,target,edge,direct=false) {
     const ids=leaves(shownTree());
     const existing=ids.find(id=>areaSource(id)===item.id);
@@ -559,11 +582,14 @@ export function installLayout({widgets,trades,settings,charts,series},onVisible)
   }
   function display(ids,visible) {
     const panels=new Map(),pairs=new Map(),instruments=new Map(),launches=new Set();
-    const rankings=new Map();
+    const rankings=new Map(),dexPanels=new Map();
     for(const id of ids) {
       if(!panes.has(id)) panes.set(id,makePane(id,available.get(id)));
       if(areaSource(id)===pumpArea) launches.add(panes.get(id));
       else if(trendingAreas.has(areaSource(id))) rankings.set(panes.get(id),id);
+      else if(dexAreas.has(areaSource(id))) {
+        if(visible.has(id)) dexPanels.set(id,panes.get(id));
+      }
       else if(id.startsWith("widget:")) panels.set(id,panes.get(id));
       if(id.startsWith("chart:")) pairs.set(id,panes.get(id));
       if(instrument(id) && visible.has(id)) instruments.set(id,panes.get(id));
@@ -591,6 +617,7 @@ export function installLayout({widgets,trades,settings,charts,series},onVisible)
     widgets.dock(widgetHost,panels);
     dockLaunches(launches);
     dockTrending(rankings);
+    dex.dock(dexPanels);
     main.classList.toggle("no-chat",mode==="desktop" && !visible.has("room"));
     $("nav-layout").hidden=page!=="markets" || visible.has("market");
   }
@@ -633,6 +660,7 @@ export function installLayout({widgets,trades,settings,charts,series},onVisible)
     const mobile=mode!=="desktop";
     const minimum=id=>{
       if(isEmptyArea(id)) return emptySize;
+      if(dexAreas.has(areaSource(id))) return {w:Math.min(width,292),h:areaSource(id)===gmgn?340:315};
       if(id.startsWith("widget:")) return widgetMinimum(panes.get(id));
       if(instrument(id)) return {w:mobile?Math.min(width,288):300,h:id.startsWith("tv:")?320:216};
       if(id.startsWith("chart:")) return {w:mobile?Math.min(width,292):308,h:230};

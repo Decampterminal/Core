@@ -114,7 +114,7 @@ test("a saved empty area accepts another copy of an open chart without moving th
   await expect(picker.locator('[data-add="quote"],[data-add^="chart:"],[data-add^="series:"],[data-add^="tv:"]')).toHaveCount(0);
   await expect(page.locator("#chart-library")).toBeHidden();
   const logos=picker.locator(".widget-logo");
-  await expect(logos).toHaveCount(3);
+  await expect(logos).toHaveCount(6);
   for(const logo of await logos.all()) {
     await expect(logo).toHaveAttribute("src",/^data:image\//);
     await expect.poll(()=>logo.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);

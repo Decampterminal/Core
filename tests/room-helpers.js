@@ -27,6 +27,21 @@ export async function send(page,text){
   await expect(page.locator("#feed article").last().locator("p")).toHaveText(text);
 }
 
+export async function expectMessageSides(page,mine,theirs) {
+  for (const [text,own] of [[mine,true],[theirs,false]]) {
+    const message=page.locator("#feed article").getByText(text,{exact:true});
+    const {left,right,overflow}=await message.evaluate(body=>{
+      const feed=body.closest("#feed"),start=feed.getBoundingClientRect().left,box=body.getBoundingClientRect();
+      return {left:box.left-start,right:start+feed.clientWidth-box.right,overflow:body.scrollWidth-body.clientWidth};
+    });
+    expect(overflow).toBe(0);
+    if(own) {
+      expect(right).toBeLessThanOrEqual(1);
+      expect(left).toBeGreaterThan(right);
+    } else expect(left).toBeLessThan(right);
+  }
+}
+
 export const chatStore=["afterbell-room-v2","room"];
 export const marketStore=["afterbell-markets","files"];
 export const candleFile=[...marketStore,"candles.sqlite"];

@@ -12,7 +12,7 @@ await writeFile("frontend/vendor/lightweight-charts-LICENSE.txt",(await Promise.
 const base64=(await readFile("frontend/fonts/roboto-latin.woff2")).toString("base64");
 const css=(await text("frontend/fonts/roboto.css")).replace("./roboto-latin.woff2","data:font/woff2;base64,"+base64);
 const uiCss = await text("frontend/ui.css");
-const widgetCss = await text("previews/widgets.css");
+const widgetCss = await text("previews/widgets.css")+await text("previews/dex.css");
 const connectionCss = await text("frontend/connection-control.css")+await text("previews/connection.css");
 const workspaceCss = await text("previews/workspace.css")+await text("previews/series.css");
 const licenses=await Promise.all([...chartLicenses,"node_modules/sql.js/LICENSE","frontend/tickers/README.md","previews/widget-logos/README.md","frontend/fonts/OFL.txt", "node_modules/bs58/LICENSE", "node_modules/base-x/LICENSE.md", "node_modules/@wallet-standard/app/LICENSE","node_modules/@noble/ed25519/LICENSE","node_modules/@noble/curves/LICENSE","node_modules/@noble/hashes/LICENSE"].map(text));

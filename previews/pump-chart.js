@@ -1,5 +1,6 @@
 import {createModal} from "../frontend/ui.js";
 import {tokenAvatar} from "./token-avatar.js";
+import {widgetLogo} from "./widget-logo.js";
 import {parseCandles} from "./candles.js";
 import {createSeriesPlot} from "./series-plot.js";
 import {icon} from "./series-library.js";
@@ -95,6 +96,12 @@ export function pumpChart() {
   refresh.innerHTML=icon("reload");
   refresh.onclick=()=>update(current);
   find(".launch-actions button").onclick=()=>copy(current);
+  find(".launch-gmgn").prepend(widgetLogo("widget:gmgn:chart"));
+  find(".launch-gmgn").onclick=()=>{
+    const address=current.mint;
+    modal.close();
+    document.dispatchEvent(new CustomEvent("afterbell:gmgn",{detail:{chain:"sol",address}}));
+  };
   return (item,href,source="Pump.fun")=>{
     const {mint,symbol,name,pool}=item;
     const controller=new AbortController();

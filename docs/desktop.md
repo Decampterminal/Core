@@ -1,4 +1,4 @@
-# decapm Desktop 0.6.9
+# decapm Desktop 0.6.10
 
 decapm은 Mac과 Windows에서 작동하는 로컬 위젯 기반 트레이딩 앱입니다. 앱에는 HTML, 차트, Roboto Latin 글꼴, 기본 위젯, SQLite 실행 코드가 들어 있습니다. 별도 웹 서버와 Node.js, Python 설치가 필요 없습니다.
 
@@ -8,9 +8,9 @@ Solana 체결 조회는 [이 기기의 RPC 설정](operations.md)을 사용합�
 
 | 대상 | 파일 | 사용법 |
 | --- | --- | --- |
-| Apple Silicon Mac | `decapm-0.6.9-macOS-arm64.zip` | ZIP을 풀고 decapm.app을 응용 프로그램 폴더로 옮깁니다. |
-| Intel Mac | `decapm-0.6.9-macOS-x64.zip` | ZIP을 풀고 decapm.app을 응용 프로그램 폴더로 옮깁니다. |
-| Windows x64 | `decapm-0.6.9-Windows-x64-Setup.exe` | 설치 프로그램을 실행한 뒤 시작 메뉴에서 decapm을 엽니다. |
+| Apple Silicon Mac | `decapm-0.6.10-macOS-arm64.zip` | ZIP을 풀고 decapm.app을 응용 프로그램 폴더로 옮깁니다. |
+| Intel Mac | `decapm-0.6.10-macOS-x64.zip` | ZIP을 풀고 decapm.app을 응용 프로그램 폴더로 옮깁니다. |
+| Windows x64 | `decapm-0.6.10-Windows-x64-Setup.exe` | 설치 프로그램을 실행한 뒤 시작 메뉴에서 decapm을 엽니다. |
 
 설치 전에 [다운로드 페이지](https://decamp-landing.pages.dev/download)에서 같은 빌드의 파일명과 SHA-256을 대조하세요. 해시가 다르면 해당 파일을 열지 마세요.
 
@@ -31,6 +31,15 @@ Mac 앱에는 임시 서명을 적용했습니다. Apple Developer ID 서명과 
 | 같은 종목 비교 | 차트 가장자리를 우클릭하고 **Duplicate area**를 선택합니다. BTC 차트 두 개를 1시간과 4시간으로 따로 설정할 수 있습니다. 같은 종목과 주기는 데이터 연결을 공유합니다. |
 | 위젯 복제 | 분할 메뉴의 **Copy**는 같은 위젯을 새 칸에 엽니다. 설치한 위젯의 업데이트는 모든 복제본에 적용됩니다. 전체 채팅은 하나만 열리며 **Move**를 누르면 위치가 바뀝니다. |
 | 앱 설정 | **Workspace → Settings** 또는 **⌘ / Ctrl + ,**에서 RPC와 API 키, 글자 크기, 백업, 배치를 관리합니다. |
+
+### GMGN과 Solana 스왑 견적
+
+데스크톱에서 레이아웃 메뉴의 **Swap desk**를 선택하면 GMGN 차트와 Jupiter, Raydium 견적을 나란히 볼 수 있습니다. **Add widget**으로 세 위젯을 따로 배치할 수도 있습니다.
+
+- **GMGN chart**에서 Solana, Ethereum, BSC 중 하나를 선택하고 토큰 주소를 입력한 후 **Load**를 누릅니다. [GMGN 차트](https://docs.gmgn.ai/index/cooperation-api-integrate-gmgn-price-chart)가 차단되면 **Pool chart**로 GeckoTerminal의 달러 기준 캔들을 불러올 수 있습니다. 차트 위의 출처와 마지막 캔들 시각을 확인하세요.
+- Pump.fun이나 트렌딩 토큰의 상세 창에서 **GMGN**을 눌러 해당 주소를 엽니다. 채팅에서는 주소 옆의 **GMGN**을 누릅니다. 같은 주소가 여러 체인에 존재할 수 있어 `0x` 주소는 Ethereum과 BSC 중 하나를 선택합니다. 메시지를 받는 것만으로는 주소를 외부에 보내지 않습니다.
+- **Jupiter swap**과 **Raydium swap**에서 토큰과 수량을 고르고 **Get quote**를 누릅니다. [Jupiter](https://developers.jup.ag/docs/api-reference/swap/order)와 [Raydium](https://docs.raydium.io/sdk-api/trade-api)에 각각 견적을 요청합니다. **Custom**으로 지정한 Solana 민트의 소수 자릿수는 Jupiter에서 확인합니다. 예상 수량은 입력을 변경하거나 30초가 지나면 지웁니다.
+- **Jupiter ↗** 또는 **Raydium ↗**은 두 토큰을 지정해 공식 사이트를 엽니다. 수량은 사이트에서 입력하고 네트워크, 주소, 최종 견적과 수수료를 직접 확인합니다. 앱에서 거래를 서명하거나 전송하지 않습니다. 채팅 키는 스왑에 사용하지 않습니다.
 
 ### Pump.fun 신규 토큰
 

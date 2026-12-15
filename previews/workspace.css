@@ -63,8 +63,16 @@ main :is(.market-row,.trade-row,.trade-row button,.trade-row a,.widget-card),#wi
 #room #composer {border-radius:5px;background:#242424}
 #composer input {background:none;border-radius:0;padding:0 6px;outline:none}
 #composer:has(input:focus-visible) {box-shadow:inset 0 0 0 1px #999}
-#room .avatar {border-radius:0;background:none;justify-content:start;color:#aaa}
-#room article {gap:4px}
+#room .avatar {width:26px;height:26px;border-radius:50%;background:#292929;color:#ccc;font-size:11px}
+#room article {max-width:min(84%,64ch);gap:8px;padding:6px 0}
+#room article>div {display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+#room article p {max-width:100%;padding:7px 11px;border-radius:3px 12px 12px;background:#272727;color:#eee}
+#room article .action-row {max-width:100%;margin-block:0}
+#room article.mine {margin-left:auto}
+#room article.mine .avatar {display:none}
+#room article.mine>div {align-items:flex-end}
+#room article.mine :is(.byline,.action-row) {justify-content:flex-end}
+#room article.mine p {border-radius:12px 3px 12px 12px;background:#e7e7e7;color:#171717}
 #room article .action-row button::before {border-radius:4px}
 #room #composer button,#room .actions button,.room-empty button,#earlier,#quote #range,main .widget-actions button,
 main .widget-more,main .rpc-trigger,main .room-tools>button {border-radius:6px}

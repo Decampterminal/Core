@@ -1,6 +1,6 @@
 import {test,expect} from "@playwright/test";
 import {readFile} from "node:fs/promises";
-import {login,send,chatFile,sqliteFile,choose,phrase} from "./room-helpers.js";
+import {login,send,chatFile,sqliteFile,choose,phrase,expectMessageSides} from "./room-helpers.js";
 import {createProfile} from "../chat-core/identity.js";
 import {createPreviewEvent,empty,extend,previewCounts} from "../chat-core/events.js";
 import {sealTransfer} from "../chat-core/backup.js";
@@ -209,6 +209,7 @@ test("paired preview sends only verified posts, even when the signed text matche
     await page.reload();
     await login(page,"unlock");
     await expect(page.locator("#feed article p")).toHaveText([text,"From desktop"]);
+    await expectMessageSides(page,"From desktop",text);
     await expectRealRoom(page);
   } finally {await peer.close();}
 });

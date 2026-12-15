@@ -1,0 +1,59 @@
+#pump-chart .launch-actions .launch-gmgn {background:#ffffff12;color:white;gap:4px}
+.dex-panel h3 .widget-logo {margin-right:8px;width:23px;height:23px;vertical-align:-4px}
+.dex-panel .dex-links button,.dex-panel .swap-chart {gap:6px}
+.launch-gmgn .widget-logo,.dex-panel button .widget-logo,#room button .widget-logo {width:17px;height:17px;border-radius:3px}
+@media(max-width:365px) {
+  #pump-chart .launch-actions>* {font-size:12px;padding:0 3px}
+}
+#pump-chart .launch-actions .launch-gmgn:hover {background:#ffffff25}
+.dex-panel {display:flex;flex-direction:column;gap:7px}
+.dex-panel>:nth-child(n+3),.dex-panel .action-row {margin:0}
+.dex-panel .action-row {gap:6px}
+.dex-panel>.bar {flex:none;min-height:44px}
+.dex-panel>.bar h3 {font-weight:650;font-size:18px;letter-spacing:-.035em;color:white}
+.dex-panel>.bar a,.dex-panel .dex-attribution,.dex-panel .swap-chart {
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-size:13px;color:#bbb;
+  text-decoration:none;background:transparent;padding:0;font-weight:550;
+}
+.dex-panel a:hover,.dex-panel .swap-chart:hover {color:#fff;text-decoration:underline}
+.dex-panel :is(input,button,.dex-links a) {min-height:44px;border-radius:7px;min-width:0;padding-inline:12px}
+.dex-panel .ui-select {flex:none;font-size:13px;background:#303030}
+.dex-panel .ui-select:hover {background:#3b3b3b}
+.dex-panel .dex-status {display:block;font-size:12px;line-height:1.45;color:#bbb;overflow-wrap:anywhere}
+.dex-links>* {
+  flex:1;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-weight:600;font-size:13px;line-height:1.25;
+}
+.dex-links a {text-decoration:none;color:#f6f6f6;background:#292929}
+.dex-links a:hover {background:#363636;text-decoration:none}
+.dex-chart form input {flex:1;font-size:13px;background:#232323}
+.dex-chart form input[aria-invalid=true] {outline:1px solid currentColor}
+.dex-chart .dex-options {justify-content:space-between}
+.dex-chart .dex-source {margin-right:auto}
+.dex-chart .series-body {min-height:180px;flex:1;isolation:isolate}
+.dex-chart .dex-attribution {position:absolute;bottom:0;left:0;padding:0 8px;font-size:11px;background:#151515cb}
+.dex-swap .swap-form {width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;position:relative}
+.dex-swap .swap-box {border-radius:10px;padding:8px 12px;background:#232323;min-width:0}
+.swap-box small {display:block}
+.swap-box .action-row {justify-content:space-between}
+.swap-box input,.swap-box output {
+  display:block;flex:1;min-width:0;padding:0;background:none;color:#fff;
+  font-size:clamp(18px,6.5cqw,28px);font-weight:550;letter-spacing:-.035em;font-variant-numeric:tabular-nums;
+}
+.swap-box input:focus-visible {outline-offset:0}
+.swap-box output {display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere;line-height:1.25;user-select:text}
+.dex-panel.dex-swap .swap-flip {
+  position:absolute;top:59px;left:50%;transform:translateX(-50%);padding:0;width:44px;
+  border-radius:50%;border:4px solid #151515;background:#343434;font-size:21px;
+}
+.swap-flip:hover {background:#484848}
+.dex-swap .swap-address {font-size:12px;color:#bbb;display:grid;gap:4px}
+.swap-address input {font-size:13px;color:#fff}
+.dex-swap .swap-chart {align-self:flex-start}
+@container widget (max-width:325px) {
+  .dex-panel :is(input,button,.dex-links a) {padding-inline:8px}
+  .dex-panel .swap-box {padding-inline:9px}
+  .dex-panel .swap-box input,.dex-panel .swap-chart {padding-inline:0}
+  .dex-panel .ui-select {gap:6px;font-size:12px}
+  .dex-panel :is(.dex-links a,.dex-links button) {font-size:12px}
+}

@@ -153,7 +153,10 @@ test("token opens its launch pool chart, copies the mint and links to the same t
   await page.reload();
   await token.click();
   await expect(chart).toBeVisible();
-  await modal.getByRole("button",{name:"Close token chart"}).click();
+  await modal.getByRole("button",{name:"GMGN"}).click();
+  await expect(modal).toBeHidden();
+  await expect(page.locator(".dex-chart input")).toHaveValue(mint);
+  await expect(page.locator(".dex-chart iframe")).toHaveAttribute("src","https://www.gmgn.cc/kline/sol/"+mint+"?theme=dark&interval=15");
   expect(source.errors).toEqual([]);
 });
 

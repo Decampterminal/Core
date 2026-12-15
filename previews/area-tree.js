@@ -22,7 +22,8 @@ export function fitsLayout(tree,depth=0) {
 export const presets=[
   ["overview","Markets + chat"],["trader","Trader desk"],["solana","Solana"],["bitcoin","BTC and sentiment"],
   ["crypto","Crypto charts"],["single","Single chart"],["krw","Bitcoin in KRW"],
-  ["dominance","BTC dominance · online"],["us","US funds · online"],["macro","Commodities · online"]
+  ["dominance","BTC dominance · online"],["us","US funds · online"],["macro","Commodities · online"],
+  ["swap","Swap desk"]
 ];
 export const edges=["left","right","top","bottom"];
 export const split=(axis,a,b,ratio)=>({axis,a,b,ratio});
@@ -34,6 +35,7 @@ export function marketDesk(mode,kind="overview") {
   const crypto=split(mode==="landscape"?"x":"y","series:BTC","series:FNG",mode==="desktop"?undefined:.63);
   if(mode!=="desktop") return crypto;
   if(kind==="single") return "series:BTC";
+  if(kind==="swap") return split("x","widget:gmgn:chart",split("y","widget:jupiter:swap","widget:raydium:swap"),.65);
   if(kind==="trader") {
     const tools=split("y","widget:example.solana-watchlist",
       split("y","widget:example.market-pulse","widget:example.world-clock",.48),.37);

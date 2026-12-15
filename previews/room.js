@@ -12,6 +12,8 @@ import {verifyPublic} from "../chat-core/public-events.js";
 import {lookup,mention,chartURL,tagFor} from "./chart-catalog.js";
 import {badge,icon} from "./series-library.js";
 import {installPosition} from "./position.js";
+import {contracts} from "./dex-data.js";
+import {widgetLogo} from "./widget-logo.js";
 
 if (/^https?:$/.test(location.protocol) && location.pathname.endsWith("/room.html") &&
     "serviceWorker" in navigator) {
@@ -43,6 +45,7 @@ function refresh() {
 }
 function post(address,text,index,time,entry) {
   const article=document.createElement('article');
+  if (entry?.mine) article.classList.add('mine');
   article.innerHTML='<span class="avatar" aria-hidden="true"></span><div><div class="byline"><button type="button"></button><small>You</small><time></time></div><p></p></div>';
   article.querySelector('.avatar').textContent=address.slice(0,2);
   const byline=article.querySelector('.byline button');
@@ -80,6 +83,25 @@ function post(address,text,index,time,entry) {
       b.onclick=()=>document.dispatchEvent(new CustomEvent("afterbell:symbol",{detail:item.id}));
     }
     row.append(b);
+  }
+  if(entry) for(const address of contracts(text)) {
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='symbol chart-tag';
+    button.append(widgetLogo("widget:gmgn:chart"),'GMGN · '+short(address)+' ↗');
+    button.dataset.tip=address;
+    button.onclick=()=>{
+      const open=chain=>{
+        modal.close();
+        document.dispatchEvent(new CustomEvent("afterbell:gmgn",{detail:{chain,address}}));
+      };
+      if(!address.startsWith("0x")) return open("sol");
+      show("Open GMGN chart","Choose the network for "+short(address)+".");
+      choice("Ethereum",()=>open("eth"));
+      choice("BSC",()=>open("bsc"));
+      choice("Cancel",()=>modal.close());
+    };
+    row.append(button);
   }
   if(entry?.mine && !entry.public && canDelete(entry,session.state)) {
     const b=document.createElement('button');b.className='remove';b.textContent='Delete';

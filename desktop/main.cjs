@@ -125,6 +125,16 @@ else {
       environmentKey:key,override:socketOverride});
     if (process.platform==="win32") app.setAppUserModelId("app.afterbell.desktop");
     const profile=session.defaultSession;
+    // A cross-origin iframe fires load even for an HTTP error page. Only
+    // report failures of the embed itself, never its subresources or cookies.
+    const charts={urls:["https://www.gmgn.cc/kline/*"]};
+    function unavailable(details) {
+      const contents=room?.webContents;
+      if(contents && !contents.isDestroyed() && details.webContentsId===contents.id &&
+        details.resourceType==="subFrame") contents.send("chart:unavailable",details.url);
+    }
+    profile.webRequest.onCompleted(charts,details=>{if(details.statusCode>=400) unavailable(details);});
+    profile.webRequest.onErrorOccurred(charts,details=>{if(details.error!=="net::ERR_ABORTED") unavailable(details);});
     profile.protocol.handle("afterbell",documentResponse(readFileSync(join(__dirname,"room.html"),"utf8")));
     const can=(contents,permission)=>Boolean(room && (contents===room.webContents || contents===chat?.webContents)
       && permission==="clipboard-sanitized-write");

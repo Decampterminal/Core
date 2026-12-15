@@ -11,12 +11,14 @@ function documentResponse(html) {
     "script-src 'sha256-"+digest+"' 'wasm-unsafe-eval'",
     "style-src 'unsafe-inline'", "font-src data:",
     "img-src data: https://cdn.dexscreener.com/cms/images/ https://assets.geckoterminal.com https://coin-images.coingecko.com/coins/images/",
-    "frame-src afterbell://chart",
+    "frame-src afterbell://chart https://www.gmgn.cc/kline/",
     "connect-src https://api.geckoterminal.com https://raw.githubusercontent.com "+
       "https://api.dexscreener.com/metas/trending/v1 https://api.dexscreener.com/metas/meta/v1/ "+
       "https://api.dexscreener.com/token-boosts/top/v1 https://api.dexscreener.com/tokens/v1/solana/ "+
       "https://data-api.binance.vision wss://data-stream.binance.vision https://api.exchange.coinbase.com "+
       "https://api.upbit.com https://api.frankfurter.dev https://api.alternative.me wss://relay.primal.net wss://nos.lol "+
+      "https://api.jup.ag/swap/v2/order https://api.jup.ag/tokens/v2/search "+
+      "https://transaction-v1.raydium.io/compute/swap-base-in "+
       "https://ipfs.filebase.io/ipfs/ https://gateway.pinata.cloud/ipfs/ wss://pumpportal.fun/api/data"
   ].join("; ");
   const headers={"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":policy,
@@ -37,6 +39,10 @@ function externalLink(value) {
     return validSymbol(symbol) && value===chartURL(symbol);
   }
   return value==="https://www.tradingview.com/" || value==="https://alternative.me/crypto/fear-and-greed-index/" ||
+    /^https:\/\/gmgn\.ai\/sol\/token\/[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value) ||
+    /^https:\/\/gmgn\.ai\/(?:eth|bsc)\/token\/0x[0-9a-fA-F]{40}$/.test(value) ||
+    /^https:\/\/jup\.ag\/swap\/[1-9A-HJ-NP-Za-km-z]{32,44}-[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value) ||
+    /^https:\/\/raydium\.io\/swap\/\?inputMint=(?:sol|[1-9A-HJ-NP-Za-km-z]{32,44})&outputMint=(?:sol|[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(value) ||
     /^https:\/\/pump\.fun\/coin\/[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value) ||
     /^https:\/\/dexscreener\.com\/solana\/[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value) ||
     /^https:\/\/dexscreener\.com\/metas\/[a-z0-9][a-z0-9-]{0,79}$/.test(value) ||

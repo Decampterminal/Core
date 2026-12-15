@@ -13,6 +13,12 @@ if (location.href.split("#")[0]==="afterbell://room/index.html" && process.isMai
     }
   });
   contextBridge.exposeInMainWorld("afterbellRpc",(method,value)=>ipcRenderer.invoke("market:read",method,value));
+  contextBridge.exposeInMainWorld("afterbellChartFailure",callback=>{
+    if(typeof callback!=="function") return;
+    const receive=(_event,url)=>callback(url);
+    ipcRenderer.on("chart:unavailable",receive);
+    return ()=>ipcRenderer.removeListener("chart:unavailable",receive);
+  });
   let listener;
   contextBridge.exposeInMainWorld("afterbellMarket",callback=>{
     if (typeof callback!=="function" || listener) return;

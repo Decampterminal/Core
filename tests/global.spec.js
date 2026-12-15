@@ -1,5 +1,5 @@
 import {test,expect} from "@playwright/test";
-import {choose,login,send,chatFile,stored,putStored,sqliteFile} from "./room-helpers.js";
+import {choose,login,send,chatFile,stored,putStored,sqliteFile,expectMessageSides} from "./room-helpers.js";
 import {openLocal,join,leave,publicFile,relayHub} from "./global-helpers.js";
 import {verifyPublic,channel} from "../chat-core/public-events.js";
 
@@ -198,6 +198,12 @@ test("two signed-in desktops exchange global posts and catch up from relays afte
     await publish(second,"Reply $BTC");
     await expect(page.locator(feed)).toHaveCount(2);
     await expect(page.locator("#feed")).toContainText("Reply $BTC");
+    await expect(second.locator(feed)).toHaveCount(2);
+    await expectMessageSides(second,"Reply $BTC","First $SOL");
+    for(const width of [320,390,1440]) {
+      await page.setViewportSize({width,height:800});
+      await expectMessageSides(page,"First $SOL","Reply $BTC");
+    }
     expect((await verifyPublic(host.sent[0])).address).not.toBe((await verifyPublic(guest.sent[0])).address);
     await second.context().setOffline(true);
     await expect(second.locator("#global-status")).toHaveText("Public · Offline");
