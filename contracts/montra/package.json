@@ -9,5 +9,13 @@
   "devDependencies": {
     "ethers": "6.17.0",
     "solc": "0.8.30"
+  },
+  "overrides": {
+    "ethers@6.17.0": {
+      "ws": "8.23.2"
+    },
+    "solc@0.8.30": {
+      "tmp": "0.2.7"
+    }
   }
 }
