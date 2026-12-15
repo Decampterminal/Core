@@ -50,7 +50,7 @@ For a native build, use `npm run build:desktop -- win32-x64` with NSIS 3 on Wind
 | Markets | [Charts](previews/chart-view.js) · [Swap widgets](previews/dex-widgets.js) · [Market feeds](previews/market-feed.js) |
 | Chat | [Chat engine](chat-core) · [Global chat](chat-core/global.js) · [Peer sync](chat-core/peer.js) |
 | Extensions | [Widget starter kit](widget-starter/README.md) · [Widget validator](widget-starter/check-widget.mjs) |
-| Development | [Browser demo](frontend) · [Demo API](server) · [한국어 개발 가이드](PROJECT.md) |
+| Development | [Browser demo](frontend) · [Demo API](server) |
 | Distribution | [Release checks](docs/release.md) · [Signing](docs/signing.md) · [Device tests](docs/device-checks.md) |
 
 Desktop chat is free. The [payment protocol](protocol/README.md), [contracts](contracts/README.md) and [Montra simulation](contracts/montra/README.md) are separate development projects. Use test data only and never send real funds.

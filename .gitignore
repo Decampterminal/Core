@@ -62,6 +62,7 @@ credentials.json
 .dev.vars.*
 
 # Local tools and OS metadata
+/PROJECT.md
 .DS_Store
 Thumbs.db
 Desktop.ini
