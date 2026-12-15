@@ -2,13 +2,11 @@ import {areaSource} from "./area-tree.js";
 import dexScreener from "./widget-logos/dexscreener.png";
 import geckoTerminal from "./widget-logos/geckoterminal.svg";
 import pumpFun from "./widget-logos/pumpfun.png";
-import telegram from "./widget-logos/telegram.svg";
 
 const logos=new Map([
   ["widget:dexscreener:trending",dexScreener],
   ["widget:geckoterminal:trending",geckoTerminal],
-  ["widget:pumpfun:launches",pumpFun],
-  ["telegram",telegram]
+  ["widget:pumpfun:launches",pumpFun]
 ]);
 
 export function widgetLogo(id) {

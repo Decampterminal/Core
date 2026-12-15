@@ -14,7 +14,7 @@ const css=(await text("frontend/fonts/roboto.css")).replace("./roboto-latin.woff
 const uiCss = await text("frontend/ui.css");
 const widgetCss = await text("previews/widgets.css");
 const connectionCss = await text("frontend/connection-control.css")+await text("previews/connection.css");
-const workspaceCss = await text("previews/telegram.css")+await text("previews/workspace.css")+await text("previews/series.css");
+const workspaceCss = await text("previews/workspace.css")+await text("previews/series.css");
 const licenses=await Promise.all([...chartLicenses,"node_modules/sql.js/LICENSE","frontend/tickers/README.md","previews/widget-logos/README.md","frontend/fonts/OFL.txt", "node_modules/bs58/LICENSE", "node_modules/base-x/LICENSE.md", "node_modules/@wallet-standard/app/LICENSE","node_modules/@noble/ed25519/LICENSE","node_modules/@noble/curves/LICENSE","node_modules/@noble/hashes/LICENSE"].map(text));
 const version=JSON.parse(await text("desktop/package.json")).version;
 for (const file of ["nav-mark.svg","favicon-48.png","favicon.ico"]) await copyFile("desktop/assets/"+file,"frontend/"+file);

@@ -4,4 +4,3 @@ They are bundled locally for use without an additional network request.
 - [DEX Screener icon](https://dexscreener.com/favicon.png)
 - [GeckoTerminal symbol](https://s.geckoterminal.com/_next/static/media/logo_symbol.4c86b28d.svg)
 - [Pump.fun icon](https://pump.fun/icon1.png?icon1.1ys3wlel79dtz.png)
-- [Telegram icon](https://telegram.org/img/website_icon.svg?4)

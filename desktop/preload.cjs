@@ -3,14 +3,6 @@ const {contextBridge,ipcRenderer}=require("electron");
 // confined to the trusted main frame, including on the very first load.
 if (location.href.split("#")[0]==="afterbell://room/index.html" && process.isMainFrame) {
   // Keep the IPC event and its sender private to the isolated preload.
-  contextBridge.exposeInMainWorld("afterbellTelegram",{
-    request:(action,value)=>ipcRenderer.invoke("telegram:request",action,value),
-    watch(callback){
-      const listener=()=>callback();
-      ipcRenderer.on("telegram:changed",listener);
-      return ()=>ipcRenderer.removeListener("telegram:changed",listener);
-    }
-  });
   const commands=new Set(["widget","charts","right","bottom","close","undo","reset","layout","settings"]);
   contextBridge.exposeInMainWorld("afterbellDesk",{
     onCommand(callback) {

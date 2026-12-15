@@ -44,6 +44,11 @@ test("saved layouts reject broken branches, drop unknown and duplicate component
   assert.equal(readTree("room",new Set(["quote","market"])),null);
 });
 
+test("saved chat panes migrate to a single built-in chat pane",()=>{
+  assert.deepEqual(readTree(split("x","quote","telegram",.38),catalog),split("x","quote","room",.38));
+  assert.equal(readTree(split("x","room","telegram"),catalog),"room");
+});
+
 test("pane and separator rectangles tile the workspace across repeated moves and constrained sizes",()=>{
   let tree=initialTree("desktop");
   const ids=[...catalog];

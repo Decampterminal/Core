@@ -26,25 +26,7 @@ protocol.registerSchemesAsPrivileged([{scheme:"afterbell",privileges:{
 }}]);
 
 let room,connection,chat;
-const {telegram,openClient}=require("./telegram.cjs");
-const apiId=Number(process.env.TELEGRAM_API_ID),apiHash=process.env.TELEGRAM_API_HASH;
-delete process.env.TELEGRAM_API_ID;
-delete process.env.TELEGRAM_API_HASH;
-let telegramTimer;
-const telegramService=telegram(()=>{
-  if(!Number.isSafeInteger(apiId) || apiId<=0 || !/^[a-f0-9]{32}$/i.test(apiHash??"")) throw Error("setup");
-  return openClient(app,safeStorage,apiId,apiHash);
-},()=>{
-  if(telegramTimer) return;
-  telegramTimer=setTimeout(()=>{
-    telegramTimer=null;
-    if(room && !room.isDestroyed()) room.webContents.send("telegram:changed");
-  },300);
-});
-ipcMain.handle("telegram:request",(event,action,value)=>isRoom(event)
-  ?telegramService.handle(action,value):{error:"denied"});
 function endSession() {
-  void telegramService.close();
   if(chat && !chat.isDestroyed()) chat.destroy();
   chat=null;
   connection?.cancel();

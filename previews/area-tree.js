@@ -55,9 +55,10 @@ export function readTree(raw,allowed) {
   function read(node,depth) {
     if(depth>maxDepth) throw Error("Invalid layout depth");
     if(typeof node==="string") {
-      if(!allowed.has(node)||seen.has(node)) return null;
-      seen.add(node);
-      return node;
+      const id=node==="telegram"?"room":node;
+      if(!allowed.has(id)||seen.has(id)) return null;
+      seen.add(id);
+      return id;
     }
     if(!node || !["x","y"].includes(node.axis)) throw Error("Invalid split");
     const a=read(node.a,depth+1),b=read(node.b,depth+1);
