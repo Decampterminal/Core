@@ -12,7 +12,8 @@
   <a href="https://decamp-landing.pages.dev/download.html"><strong>Download decamp</strong></a> &nbsp;·&nbsp;
   <a href="https://decamp-landing.pages.dev/docs.html">User guide</a> &nbsp;·&nbsp;
   <a href="https://decamp-landing.pages.dev/widgets.html">Widget library</a> &nbsp;·&nbsp;
-  <a href="https://github.com/Decampterminal/widget">Widget examples</a>
+  <a href="https://github.com/Decampterminal/widget">Widget examples</a> &nbsp;·&nbsp;
+  <a href="https://x.com/0xdecamp">X (@0xdecamp)</a>
 </p>
 
 ## Explore the terminal
